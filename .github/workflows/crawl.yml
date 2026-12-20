@@ -9,7 +9,7 @@ on:
   workflow_dispatch:         # cho phép bấm "Run workflow" trên tab Actions để chạy tay
     inputs:
       sources:
-        description: "Nguồn cần crawl, cách nhau bằng dấu cách (để trống = arbeitnow remotive vietnamworks remoteok jobicy himalayas jobtech mycareersfuture hnhiring)"
+        description: "Nguồn cần crawl, cách nhau bằng dấu cách (để trống = arbeitnow remotive vietnamworks remoteok jobicy himalayas jobtech mycareersfuture hnhiring saramin)"
         required: false
         default: ""
       max_pages:
@@ -45,7 +45,7 @@ jobs:
           MAX_PAGES: ${{ github.event.inputs.max_pages || '45' }}
         # Không crawl ITviec và TopCV: cả hai trả 403 (thử 20/12), theo quy định thì dừng, không lách.
         run: |
-          SOURCES="${SOURCES:-arbeitnow remotive vietnamworks remoteok jobicy himalayas jobtech mycareersfuture hnhiring}"
+          SOURCES="${SOURCES:-arbeitnow remotive vietnamworks remoteok jobicy himalayas jobtech mycareersfuture hnhiring saramin}"
           uv run --no-project --python 3.12 --with requests --with beautifulsoup4 \
             python crawl.py $SOURCES --max-pages "$MAX_PAGES"
 
