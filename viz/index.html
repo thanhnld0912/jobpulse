@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobPulse: nguồn dữ liệu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#d5dbe0;--ink:#0b0d0f;--soft:#4a535b;--red:#e8251a;--rule:#c3cad0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,30px)}
+p{margin:0}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel)}
+.lead{color:var(--soft);max-width:70ch;margin-top:8px}
+.how{font-size:14px;color:var(--soft);margin-top:10px}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:18px;font-weight:600}
+nav a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:2px;padding-block:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);margin-top:24px}
+.kpi{background:var(--bg);padding:14px 16px;border-top:6px solid var(--c)}
+.kpi b{display:block;font:700 34px/1 "Inter Tight",sans-serif}
+.kpi span{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.seg{display:flex;border:2px solid var(--ink)}
+.seg button{font:600 15px Inter,sans-serif;background:var(--bg);color:var(--ink);border:0;padding:0 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#map{height:min(62vh,560px);margin-top:18px;border:2px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:18px}
+.multi figure{margin:0;border-top:6px solid var(--c);padding-top:8px}
+.multi figcaption{font-weight:600;display:flex;justify-content:space-between}
+.multi figcaption span{color:var(--soft);font-weight:400;font-size:14px}
+.chart{position:relative;height:220px}
+.chart.big{height:360px;margin-top:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+#cloud{width:100%;height:420px;display:block;background:var(--bg);border:2px solid var(--ink)}
+#net{width:100%;height:520px;display:block;border:2px solid var(--ink);background:var(--bg);cursor:grab}
+.rank{margin:0;padding:0;list-style:none}
+.rank li{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
+.rank li b{font-family:"Inter Tight",sans-serif;color:var(--soft)}
+.rank .bar{height:10px;background:var(--red)}
+.rank small{color:var(--soft);font-size:13px;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--bg);border:2px solid var(--ink);padding:12px 14px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace;margin:10px 0 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:6px 10px;font-size:14px;display:none;z-index:1000}
+.empty{padding:40px;text-align:center;color:var(--soft);border:2px dashed var(--rule);margin-top:18px}
+</style>
+</head>
+<body>
+
+<header class="band panel">
+ <div class="in">
+  <h1>Dữ liệu JobPulse đến từ đâu</h1>
+  <p class="lead">Tin tuyển dụng IT crawl mỗi ngày, vẽ theo 5 cách trong bài Visualization: bản đồ địa điểm, số tin theo ngày, số tin cộng dồn, word cloud kỹ năng và mạng kỹ năng xếp hạng bằng PageRank.</p>
+  <nav><a href="#ban-do">Bản đồ</a><a href="#theo-ngay">Theo ngày</a><a href="#cong-don">Cộng dồn</a><a href="#ky-nang">Word cloud</a><a href="#mang">Mạng kỹ năng</a><a href="#cap-nhat">Cập nhật</a></nav>
+  <div class="kpis" id="kpis"></div>
+  <p class="how" id="gen"></p>
+ </div>
+</header>
+
+<section class="band" id="ban-do">
+ <div class="in">
+  <div class="head">
+   <div><h2>Tin tập trung ở đâu</h2><p class="lead">Mỗi vòng tròn là một địa điểm, to theo số tin. Bấm vào để xem từng nguồn.</p></div>
+   <div class="seg" role="group" aria-label="Vùng bản đồ">
+    <button id="z-vn" aria-pressed="true">Việt Nam</button><button id="z-eu" aria-pressed="false">Châu Âu</button><button id="z-all" aria-pressed="false">Tất cả</button>
+   </div>
+  </div>
+  <div id="map"></div>
+  <div class="legend" id="legend"></div>
+  <p class="how" id="unmapped"></p>
+ </div>
+</section>
+
+<section class="band panel" id="theo-ngay">
+ <div class="in">
+  <h2>Số tin theo ngày đăng</h2>
+  <p class="lead">Mỗi nguồn một biểu đồ, vì Arbeitnow nhiều tin gấp hàng chục lần các nguồn khác. Arbeitnow chỉ giữ tin khoảng 7 ngày, VietnamWorks khoảng 30 ngày, nên độ dài các đường khác nhau.</p>
+  <div class="multi" id="multi"></div>
+ </div>
+</section>
+
+<section class="band" id="cong-don">
+ <div class="in">
+  <h2>Số tin cộng dồn theo ngày đăng</h2>
+  <p class="lead">Đường càng dốc là ngày đó đăng càng nhiều tin. Trục dọc theo thang log để nguồn nhỏ vẫn nhìn thấy.</p>
+  <div class="chart big"><canvas id="cum" aria-label="Số tin cộng dồn theo ngày đăng của từng nguồn"></canvas></div>
+ </div>
+</section>
+
+<section class="band panel" id="ky-nang">
+ <div class="in">
+  <div class="head">
+   <div><h2>Kỹ năng được nhắc nhiều nhất</h2><p class="lead">Chữ càng to, càng nhiều tin nhắc tới kỹ năng đó trong mô tả.</p></div>
+   <div class="seg" role="group" aria-label="Phạm vi word cloud">
+    <button id="w-all" aria-pressed="true">Tất cả</button><button id="w-vn" aria-pressed="false">Việt Nam</button>
+   </div>
+  </div>
+  <div class="two">
+   <canvas id="cloud" aria-label="Word cloud kỹ năng"></canvas>
+   <div><ol class="rank" id="wtop"></ol></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="mang">
+ <div class="in">
+  <div class="head">
+   <div><h2>Kỹ năng nào đi cùng nhau</h2><p class="lead">Hai kỹ năng được nối khi cùng xuất hiện trong một tin; nét càng đậm càng nhiều tin. Vòng tròn to theo điểm PageRank: kỹ năng đi cùng nhiều kỹ năng quan trọng thì điểm cao. Kéo để di chuyển.</p></div>
+   <div class="seg" role="group" aria-label="Phạm vi mạng kỹ năng">
+    <button id="n-all" aria-pressed="true">Tất cả</button><button id="n-vn" aria-pressed="false">Việt Nam</button>
+   </div>
+  </div>
+  <div class="two">
+   <svg id="net" role="img" aria-label="Mạng kỹ năng đi cùng nhau"></svg>
+   <div><h3 style="margin:0 0 6px;font:700 18px 'Inter Tight',sans-serif">PageRank cao nhất</h3><ol class="rank" id="ptop"></ol></div>
+  </div>
+ </div>
+</section>
+
+<section class="band panel" id="cap-nhat">
+ <div class="in">
+  <h2>Các lần crawl</h2>
+  <div class="scroll"><table id="runs"><thead><tr><th>Thời điểm</th><th>Nguồn</th><th>Số tin</th><th>Trạng thái</th></tr></thead><tbody></tbody></table></div>
+  <h2 style="margin-top:32px">Cập nhật trang này</h2>
+  <pre>git pull
+python build_db.py
+python viz/geocode.py      # chỉ tìm địa điểm mới, có cache
+python viz/build_data.py   # ghi viz/data.js, rồi mở lại viz/index.html</pre>
+  <p class="how">Bản đồ © OpenStreetMap contributors. Toạ độ từ Nominatim. Trang chỉ hiện số liệu tổng hợp, không đăng lại nội dung tin.</p>
+ </div>
+</section>
+
+<div id="tip"></div>
+
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wordcloud2.js/1.2.2/wordcloud2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+if (typeof DATA === 'undefined') {
+  document.querySelector('header .in').insertAdjacentHTML('beforeend',
+    '<p class="empty">Chưa có viz/data.js. Chạy <code>python viz/build_data.py</code> rồi mở lại trang.</p>');
+  throw new Error('no data');
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('vi-VN');
+const NAMES = {arbeitnow:'Arbeitnow', remotive:'Remotive', vietnamworks:'VietnamWorks', itviec:'ITviec', saramin:'Saramin', topcv:'TopCV'};
+const COLORS = {arbeitnow:'#0b4f8a', vietnamworks:'#e8251a', itviec:'#e08a00', remotive:'#2a8c5a', saramin:'#7b3294', topcv:'#555'};
+const name = s => NAMES[s] || s, color = s => COLORS[s] || '#555';
+const dmy = d => d.slice(8,10) + '/' + d.slice(5,7);
+const sources = DATA.summary.map(r => r.source);
+const press = (ids, on) => ids.forEach(id => document.getElementById(id).setAttribute('aria-pressed', id === on));
+
+// Tóm tắt
+document.getElementById('kpis').innerHTML = DATA.summary.map(r => `
+  <div class="kpi" style="--c:${color(r.source)}"><b>${fmt(r.jobs)}</b>
+  <span>${esc(name(r.source))} · ${r.salary_pct}% có lương</span>
+  <span>đăng ${r.first ? dmy(r.first) + ' → ' + dmy(r.last) : 'không rõ ngày'}</span></div>`).join('');
+document.getElementById('gen').textContent = `Số liệu tạo lúc ${DATA.generated}.`;
+document.getElementById('legend').innerHTML = sources.map(s => `<span style="--c:${color(s)}"><i></i>${esc(name(s))}</span>`).join('');
+
+// 1. Bản đồ
+const map = L.map('map', {scrollWheelZoom: false});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap contributors'}).addTo(map);
+const maxJobs = Math.max(1, ...DATA.map.map(p => p.jobs));
+DATA.map.forEach(p => {
+  const main = Object.entries(p.sources).sort((a, b) => b[1] - a[1])[0][0];
+  L.circleMarker([p.lat, p.lon], {radius: 4 + 26 * Math.sqrt(p.jobs / maxJobs), color: '#fff', weight: 1.5,
+      fillColor: color(main), fillOpacity: .75})
+   .bindPopup(`<b>${esc(p.name)}</b>: ${fmt(p.jobs)} tin<br>` +
+      Object.entries(p.sources).map(([s, n]) => `${esc(name(s))}: ${fmt(n)}`).join('<br>'))
+   .addTo(map);
+});
+const VIEWS = {'z-vn': [[8.3, 102.1], [23.4, 109.5]], 'z-eu': [[36, -10], [60, 25]]};
+const fitAll = () => DATA.map.length ? map.fitBounds(DATA.map.map(p => [p.lat, p.lon]), {padding: [20, 20]}) : map.setView([20, 60], 2);
+const zoom = id => { press(['z-vn', 'z-eu', 'z-all'], id); id === 'z-all' ? fitAll() : map.fitBounds(VIEWS[id]); };
+['z-vn', 'z-eu', 'z-all'].forEach(id => document.getElementById(id).addEventListener('click', () => zoom(id)));
+zoom('z-vn');
+document.getElementById('unmapped').textContent = DATA.unmapped
+  ? `${fmt(DATA.unmapped)} lượt tin chưa có toạ độ (địa điểm hiếm hoặc chưa geocode), không hiện trên bản đồ. Tin "Remote" không có địa điểm.` : '';
+
+// 2. Theo ngày: mỗi nguồn một biểu đồ nhỏ
+Chart.defaults.font.family = 'Inter, sans-serif';
+Chart.defaults.color = '#4a535b';
+const multi = document.getElementById('multi');
+multi.innerHTML = sources.filter(s => DATA.daily[s]).map(s => {
+  const total = DATA.daily[s].reduce((a, [, n]) => a + n, 0);
+  return `<figure style="--c:${color(s)}"><figcaption>${esc(name(s))}<span>${fmt(total)} tin có ngày đăng</span></figcaption>
+    <div class="chart"><canvas id="d-${esc(s)}"></canvas></div></figure>`;
+}).join('');
+sources.filter(s => DATA.daily[s]).forEach(s => {
+  const pts = DATA.daily[s];
+  new Chart(document.getElementById('d-' + s), {
+    type: 'line',
+    data: {labels: pts.map(p => dmy(p[0])), datasets: [{data: pts.map(p => p[1]), borderColor: color(s), backgroundColor: color(s) + '22', fill: true, tension: .25, pointRadius: 2}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}, x: {grid: {display: false}}}}
+  });
+});
+
+// 3. Cộng dồn: mọi nguồn trên một trục ngày chung
+const days = [...new Set(Object.values(DATA.cumulative).flat().map(p => p[0]))].sort();
+new Chart(document.getElementById('cum'), {
+  type: 'line',
+  data: {labels: days.map(dmy), datasets: sources.filter(s => DATA.cumulative[s]).map(s => {
+    const m = new Map(DATA.cumulative[s]); let last = null;
+    const first = DATA.cumulative[s][0][0];
+    return {label: name(s), borderColor: color(s), backgroundColor: color(s), pointRadius: 0, borderWidth: 3, tension: .2,
+            data: days.map(d => d < first ? null : (last = m.has(d) ? m.get(d) : last))};
+  })},
+  options: {maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
+            plugins: {legend: {position: 'top', align: 'start'}},
+            scales: {y: {type: 'logarithmic', title: {display: true, text: 'tổng số tin (log)'}}, x: {grid: {display: false}}}}
+});
+
+// 4. Word cloud
+const cloud = document.getElementById('cloud');
+const drawCloud = scope => {
+  press(['w-all', 'w-vn'], 'w-' + scope);
+  const words = DATA.words[scope].slice(0, 60);
+  const top = words[0] ? words[0][1] : 1;
+  const w = cloud.clientWidth, h = cloud.clientHeight;
+  cloud.width = w; cloud.height = h;
+  const palette = ['#0b0d0f', '#e8251a', '#0b4f8a', '#4a535b'];
+  WordCloud(cloud, {list: words, gridSize: Math.round(w / 90), weightFactor: n => 10 + 70 * Math.sqrt(n / top) * Math.min(1, w / 700),
+    fontFamily: 'Inter Tight, Inter, sans-serif', fontWeight: 700, color: (word, n) => palette[n === top ? 1 : Math.floor(Math.random() * 4)],
+    rotateRatio: .3, rotationSteps: 2, backgroundColor: '#fff', shuffle: false});
+  document.getElementById('wtop').innerHTML = words.slice(0, 12).map(([s, n], i) =>
+    `<li><b>${i + 1}</b><span>${esc(s)}<div class="bar" style="width:${100 * n / top}%"></div></span><small>${fmt(n)} tin</small></li>`).join('');
+};
+let wScope = 'all';
+document.getElementById('w-all').addEventListener('click', () => drawCloud(wScope = 'all'));
+document.getElementById('w-vn').addEventListener('click', () => drawCloud(wScope = 'vn'));
+drawCloud('all');
+let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => drawCloud(wScope), 250); }); ro.observe(cloud);
+
+// 5. Mạng kỹ năng (d3 force), kích thước theo PageRank
+const svg = d3.select('#net'), tip = document.getElementById('tip');
+let sim;
+const drawNet = scope => {
+  press(['n-all', 'n-vn'], 'n-' + scope);
+  if (sim) sim.stop();
+  svg.selectAll('*').remove();
+  const net = DATA.network[scope];
+  const nodes = net.nodes.map(d => ({...d})), links = net.links.map(d => ({...d}));
+  const W = svg.node().clientWidth, H = svg.node().clientHeight;
+  svg.attr('viewBox', [0, 0, W, H]);
+  const maxR = d3.max(nodes, d => d.rank) || 1, maxL = d3.max(links, d => d.jobs) || 1;
+  const r = d => 6 + 28 * Math.sqrt(d.rank / maxR);
+  const top5 = new Set([...nodes].sort((a, b) => b.rank - a.rank).slice(0, 5).map(d => d.id));
+  sim = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id).distance(90).strength(l => .2 + .6 * l.jobs / maxL))
+    .force('charge', d3.forceManyBody().strength(-260))
+    .force('center', d3.forceCenter(W / 2, H / 2))
+    .force('collide', d3.forceCollide(d => r(d) + 4));
+  const link = svg.append('g').attr('stroke', '#0b0d0f').selectAll('line').data(links).join('line')
+    .attr('stroke-opacity', d => .08 + .5 * d.jobs / maxL).attr('stroke-width', d => 1 + 5 * d.jobs / maxL);
+  const node = svg.append('g').selectAll('g').data(nodes).join('g').style('cursor', 'pointer')
+    .call(d3.drag()
+      .on('start', (e, d) => { if (!e.active) sim.alphaTarget(.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
+      .on('end', (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = d.fy = null; }));
+  node.append('circle').attr('r', r).attr('fill', d => top5.has(d.id) ? '#e8251a' : '#0b4f8a').attr('stroke', '#fff').attr('stroke-width', 2);
+  node.append('text').text(d => d.id).attr('x', d => r(d) + 4).attr('y', 4)
+    .attr('font-size', 13).attr('font-weight', 600).attr('fill', '#0b0d0f').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3);
+  node.on('mousemove', (e, d) => { tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px';
+      tip.textContent = `${d.id}: ${fmt(d.jobs)} tin, PageRank ${d.rank}`; })
+    .on('mouseleave', () => tip.style.display = 'none');
+  sim.on('tick', () => {
+    nodes.forEach(d => { d.x = Math.max(r(d), Math.min(W - r(d) - 60, d.x)); d.y = Math.max(r(d), Math.min(H - r(d), d.y)); });
+    link.attr('x1', d => d.source.x).attr('y1', d => d.source.y).attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+    node.attr('transform', d => `translate(${d.x},${d.y})`);
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { sim.stop(); for (let i = 0; i < 300; i++) sim.tick(); sim.on('tick')(); }
+  const ranked = [...nodes].sort((a, b) => b.rank - a.rank).slice(0, 12);
+  document.getElementById('ptop').innerHTML = ranked.map((d, i) =>
+    `<li><b>${i + 1}</b><span>${esc(d.id)}<div class="bar" style="width:${100 * d.rank / ranked[0].rank}%"></div></span><small>${d.rank.toFixed(3)}</small></li>`).join('');
+};
+document.getElementById('n-all').addEventListener('click', () => drawNet('all'));
+document.getElementById('n-vn').addEventListener('click', () => drawNet('vn'));
+drawNet('all');
+
+// Các lần crawl
+document.querySelector('#runs tbody').innerHTML = [...DATA.runs].reverse().map(r => `
+  <tr><td>${esc(r.started_at.slice(8,10) + '/' + r.started_at.slice(5,7) + ' ' + r.started_at.slice(11,16))}</td>
+  <td>${esc(name(r.source))}</td><td class="n">${fmt(r.jobs || 0)}</td><td>${esc(r.status)}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

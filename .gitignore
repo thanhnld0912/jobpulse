@@ -21,3 +21,6 @@ data/crawled/*.log
 .idea/
 .DS_Store
 Thumbs.db
+
+# Trang trực quan: tạo lại bằng python viz/build_data.py
+viz/data.js
