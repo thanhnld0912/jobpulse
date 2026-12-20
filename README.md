@@ -25,7 +25,9 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 
 `data/jobpulse.db` không có trên GitHub. Sau mỗi lần `git pull`, chạy lại `python build_db.py`.
 
-**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow".
+**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub chỉ crawl Arbeitnow, Remotive và VietnamWorks.
+
+**ITviec chạy từ máy A:** ITviec trả lỗi 403 cho máy chủ GitHub nên không crawl trên Actions (theo quy định: gặp 403 thì dừng, không lách). Ở máy nhà vẫn crawl được: A bấm đúp `crawl_itviec.bat` mỗi ngày (hoặc đặt lịch bằng Task Scheduler). File này tự `git pull`, crawl ITviec rồi commit và push `data/crawled/itviec/`. Cần có [uv](https://docs.astral.sh/uv/) và git đã đăng nhập.
 
 ## Dữ liệu có sẵn
 
@@ -90,7 +92,7 @@ Cập nhật 20/12 (lần 2): phần crawl đã xong và chạy tự động (Vi
 | **A** | Theo dõi crawl tự động mỗi sáng (tab Actions). Trang nào đổi giao diện hoặc chặn thì sửa crawler hoặc bỏ nguồn đó | `jobpulse/crawlers/`, `.github/workflows/crawl.yml` | Đến 26/12, ngày nào cũng có dữ liệu mới |
 | **B** | 1. Thêm quy tắc tiếng Việt vào `normalize.py`: khoảng một nửa tin VietnamWorks đang rơi vào `Khác`, ví dụ "Kỹ sư Nền tảng Dữ liệu", "Chuyên viên Phân tích dữ liệu". 2. Thêm `itviec` vào `SOURCE_DEFAULT_REGION` trong `contract.py` (báo cả nhóm trước). 3. Crawler Saramin. 4. Các hàm thêm/sửa/xóa nguồn cho trang Admin | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crawlers/saramin.py`, `jobpulse/crud.py` | 21/12: tỉ lệ `Khác` của VietnamWorks giảm rõ, có số liệu trước và sau. 22/12: Saramin chạy. 23/12: hàm CRUD có test |
 | **C** | 1. Nghề đang lên cho dữ liệu Việt Nam (`trends.py` hiện so 7 ngày, chưa tách Việt Nam). 2. So sánh Việt Nam tháng 11 với tháng 12: bảng `vn_baseline_nov` so với tin VietnamWorks, chỉ trong 5 nghề dữ liệu/AI. 3. Kỹ năng tăng nhanh. 4. Model dự đoán lương (train trên `postings_desc`) | `jobpulse/trends.py`, `jobpulse/vn_compare.py`, `jobpulse/skills_trend.py`, `jobpulse/salary_model.py` | 23/12: có bảng kết quả 1, 2, 3. 24/12: model có sai số (MAE) trên tập test |
-| **D** | 1. Nhận phần nền web ở nhánh `web-nen` (đã có 3 trang chạy được: Tổng quan, Chi tiết nghề, Lịch sử crawl), gộp vào `main`. 2. Thêm biểu đồ (Chart.js), bộ lọc theo vùng. 3. Hiển thị kết quả của C. 4. Trang Admin thêm/sửa/xóa nguồn bằng hàm của B. 5. Không bắt buộc: đưa lên Vercel (hướng dẫn trong README ở nhánh `web-nen`) | `web/` | 23/12: Dashboard có biểu đồ, số liệu thật. 24/12: đủ 3 trang và Admin |
+| **D** | 1. Nhận phần nền web ở nhánh `feat/web-base` (đã có 3 trang chạy được: Tổng quan, Chi tiết nghề, Lịch sử crawl), gộp vào `main`. 2. Thêm biểu đồ (Chart.js), bộ lọc theo vùng. 3. Hiển thị kết quả của C. 4. Trang Admin thêm/sửa/xóa nguồn bằng hàm của B. 5. Không bắt buộc: đưa lên Vercel (hướng dẫn trong README ở nhánh `feat/web-base`) | `web/` | 23/12: Dashboard có biểu đồ, số liệu thật. 24/12: đủ 3 trang và Admin |
 
 Cách phối hợp giữa các phần:
 - **C → D:** C viết hàm trả về list/dict (giống `rising_roles`), D chỉ gọi hàm và vẽ. D không viết SQL phân tích trong web.
@@ -115,8 +117,8 @@ Mỗi người làm slide và viết chương báo cáo cho phần mình; D ghé
 
 | Ngày | Mốc phải xong |
 |---|---|
-| 20/12 | Crawl tự động chạy với VietnamWorks, ITviec, Arbeitnow, Remotive (xong). Nền web có ở nhánh `web-nen` |
-| 21/12 | B: tỉ lệ `Khác` giảm rõ. D: gộp `web-nen` vào `main`, ai cũng chạy được web ở máy |
+| 20/12 | Crawl tự động chạy với VietnamWorks, ITviec, Arbeitnow, Remotive (xong). Nền web có ở nhánh `feat/web-base` |
+| 21/12 | B: tỉ lệ `Khác` giảm rõ. D: gộp `feat/web-base` vào `main`, ai cũng chạy được web ở máy |
 | 22/12 | B: crawler Saramin chạy |
 | 23/12 | C: có kết quả nghề đang lên ở Việt Nam, tháng 11 so với tháng 12, kỹ năng tăng nhanh. D: Dashboard có biểu đồ |
 | 24/12 | Đủ tính năng: chi tiết nghề, Admin, model lương |
@@ -127,7 +129,12 @@ Mỗi người làm slide và viết chương báo cáo cho phần mình; D ghé
 ## Quy tắc làm việc
 
 - **Mỗi người làm trên nhánh riêng, trong thư mục của mình.** Dặn Claude không sửa file của người khác.
-- **Không ai tự commit `data/crawled/`.** GitHub Actions crawl lúc 7:00 mỗi sáng và tự commit. Mỗi sáng `git pull` rồi chạy lại `build_db.py`. Muốn thử crawler mới ở máy thì được, nhưng đừng commit file dữ liệu sinh ra.
+- **Không ai tự commit `data/crawled/`.** GitHub Actions crawl lúc 7:00 mỗi sáng và tự commit. Ngoại lệ duy nhất: A commit dữ liệu ITviec bằng `crawl_itviec.bat`. Mỗi sáng `git pull` rồi chạy lại `build_db.py`. Muốn thử crawler mới ở máy thì được, nhưng đừng commit file dữ liệu sinh ra.
+- **Đặt tên nhánh và commit theo [Conventional Commits](https://www.conventionalcommits.org/), viết bằng tiếng Anh.**
+  - Nhánh: `<loại>/<mô-tả-ngắn>`, ví dụ `feat/saramin-crawler`, `fix/role-rules`, `docs/report`.
+  - Commit: `<loại>(<phạm vi>): <mô tả>`, viết thường, thể mệnh lệnh, không chấm cuối, ví dụ `feat(crawler): add Saramin crawler`, `fix(normalize): map "Kỹ sư dữ liệu" to Data Engineer`.
+  - Loại: `feat` (tính năng mới), `fix` (sửa lỗi), `docs` (README, báo cáo), `refactor`, `test`, `ci` (GitHub Actions), `chore` (việc vặt, dữ liệu crawl).
+  - Phạm vi thường dùng: `crawler`, `crawl`, `normalize`, `db`, `trends`, `web`, `readme`, `data`.
 - **Ghép code lúc 21h mỗi tối** và chạy thử cả luồng.
 - **Mỗi người phải giải thích được code mình nộp.**
 - **Khi crawl:** tuân thủ robots.txt, nghỉ ít nhất 3 giây giữa các request. Nếu gặp 403 hoặc Cloudflare thì dừng, không tìm cách vượt qua. CareerViet cấm `/vi/jobs/*` nên nhóm không crawl trang này. TopCV chặn bằng Cloudflare (kiểm tra ngày 20/12) nên cũng không crawl.
