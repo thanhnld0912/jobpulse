@@ -3,7 +3,8 @@
     python build_db.py
 
 Database được tạo lại từ đầu mỗi lần chạy, nên KHÔNG đưa jobpulse.db lên GitHub:
-mỗi người tự chạy lệnh này sau khi pull. Dữ liệu gốc nằm trong data/crawled và data/history.
+mỗi người tự chạy lệnh này sau khi pull. Dữ liệu gốc nằm trong data/crawled và data/history,
+cộng thêm data/external nếu có (không có trên GitHub, xem jobpulse/external.py).
 """
 import csv
 import gzip
@@ -12,6 +13,7 @@ import sqlite3
 import sys
 
 from jobpulse.contract import CRAWLED_DIR, DB_PATH, HISTORY_DIR, RUNS_LOG, SOURCE_DEFAULT_REGION
+from jobpulse.external import load_external
 from jobpulse.normalize import SKILLS, classify_level, classify_region, classify_role, extract_skills, parse_salary
 
 SCHEMA = """
@@ -95,8 +97,9 @@ def build():
             " :company, :city, :country, :region, :work_type, :salary_min_usd_year, :salary_max_usd_year, :posted_date)",
             rows)
 
+    load_external(con)
     con.commit()
-    for table in ("jobs", "skills", "job_skills", "crawl_runs", "history_jobs"):
+    for table in ("jobs", "skills", "job_skills", "crawl_runs", "history_jobs", "vn_baseline_nov", "postings_desc"):
         print(f"  {table}: {con.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]:,} dòng")
     con.close()
     print("Xong:", DB_PATH)

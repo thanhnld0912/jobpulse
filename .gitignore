@@ -9,6 +9,10 @@ venv/
 data/*.db
 data/*.db-journal
 
+# Dữ liệu ngoài: không được đăng lại, mỗi người tải riêng qua Drive
+data/external/*
+!data/external/README.md
+
 # Nhật ký chạy tự động
 data/crawled/*.log
 

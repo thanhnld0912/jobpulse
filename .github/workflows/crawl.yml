@@ -1,0 +1,67 @@
+# Crawl hằng ngày trên GitHub Actions, rồi commit data/crawled/ vào repo.
+# Thay cho run_daily.bat + Task Scheduler: không cần bật máy, không cần cài Python.
+# Sau mỗi lần chạy, mỗi người: git pull, rồi python build_db.py.
+name: Crawl hằng ngày
+
+on:
+  schedule:
+    - cron: "0 0 * * *"     # 00:00 UTC = 07:00 giờ Việt Nam. GitHub có thể chạy trễ vài phút đến vài chục phút.
+  workflow_dispatch:         # cho phép bấm "Run workflow" trên tab Actions để chạy tay
+    inputs:
+      sources:
+        description: "Nguồn cần crawl, cách nhau bằng dấu cách (để trống = tất cả)"
+        required: false
+        default: ""
+      max_pages:
+        description: "Số trang tối đa mỗi nguồn"
+        required: false
+        default: "45"
+
+permissions:
+  contents: write            # để commit dữ liệu vừa crawl
+
+concurrency:
+  group: crawl               # không cho 2 lần crawl chạy chồng nhau
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Asia/Ho_Chi_Minh   # để tên file và thời gian trong runs.csv theo giờ Việt Nam như khi chạy ở máy
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Crawl
+        id: crawl
+        # Không cho bước này làm hỏng cả job: nguồn nào crawl được thì vẫn commit, lỗi báo ở bước cuối
+        continue-on-error: true
+        env:
+          SOURCES: ${{ github.event.inputs.sources }}
+          MAX_PAGES: ${{ github.event.inputs.max_pages || '45' }}
+        run: |
+          uv run --no-project --python 3.12 --with requests --with beautifulsoup4 \
+            python crawl.py $SOURCES --max-pages "$MAX_PAGES"
+
+      - name: Commit dữ liệu mới
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/crawled
+          if git diff --cached --quiet; then
+            echo "Không có dữ liệu mới"
+            exit 0
+          fi
+          git commit -m "Crawl $(date +%F)"
+          git pull --rebase
+          git push
+
+      - name: Báo lỗi nếu có nguồn crawl thất bại
+        if: steps.crawl.outcome == 'failure'
+        run: |
+          echo "Có nguồn crawl lỗi, xem log bước Crawl và data/crawled/runs.csv"
+          exit 1

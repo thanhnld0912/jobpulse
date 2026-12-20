@@ -184,8 +184,101 @@ SKILLS = {
     "Tableau": r"\btableau\b", "Excel": r"\bExcel\b", "Agile": r"\bagile\b|\bscrum\b", "SAP": r"\bSAP\b",
 }
 _CASE_SENSITIVE = {"Go", "Rust", "Swift", "React", "Excel", "SAP"}   # dễ trùng từ tiếng Anh thường
-_SKILL_RE = {name: re.compile(p, 0 if name in _CASE_SENSITIVE else re.I) for name, p in SKILLS.items()}
+# Từ khóa phải có trong mô tả thì mới chạy regex (kiểm tra chuỗi nhanh hơn regex rất nhiều).
+# Mặc định là tên kỹ năng viết thường; khi thêm kỹ năng có nhiều cách viết thì thêm vào đây.
+_SKILL_HINTS = {
+    "Go": ("golang", "go"), "PostgreSQL": ("postgres",), "AWS": ("aws", "amazon web"), "GCP": ("gcp", "google cloud"),
+    "Kubernetes": ("kubernetes", "k8s"), "CI/CD": ("ci",), "React": ("react",), "Vue": ("vue",), "Node.js": ("node",),
+    "Spring": ("spring",), "scikit-learn": ("scikit", "sklearn"), "LLM": ("llm", "large language"),
+    "Power BI": ("power",), "Agile": ("agile", "scrum"),
+}
+# Mẫu không phân biệt hoa thường được so trên chữ đã viết thường (nhanh hơn cờ re.I)
+_SKILL_RE = {name: (re.compile(p), name in _CASE_SENSITIVE, _SKILL_HINTS.get(name, (name.lower(),)))
+             for name, p in SKILLS.items()}
 
 
 def extract_skills(text):
-    return [name for name, rx in _SKILL_RE.items() if rx.search(text or "")]
+    text = text if isinstance(text, str) else ""
+    lower = text.lower()
+    return [name for name, (rx, case_sensitive, hints) in _SKILL_RE.items()
+            if any(h in lower for h in hints) and rx.search(text if case_sensitive else lower)]
+
+
+# ---------------------------------------------------------------- ngày đăng
+_RELATIVE_RE = re.compile(r"(\d+)\s*(giờ|hours?|ngày|days?|tuần|weeks?|tháng|months?)\s*(?:trước|ago)", re.I)
+_DAYS_PER_UNIT = {"giờ": 0, "hour": 0, "ngày": 1, "day": 1, "tuần": 7, "week": 7, "tháng": 30, "month": 30}
+
+
+def parse_posted_date(text, crawled_at):
+    """Đổi chữ ngày đăng về (YYYY-MM-DD, có_phải_suy_ra).
+
+    `crawled_at` là ngày crawl (YYYY-MM-DD...), dùng cho kiểu "Đăng 2 tuần trước".
+    có_phải_suy_ra = True khi ngày chỉ là ước lượng (ngày tương đối hoặc ngày cập nhật).
+
+    >>> parse_posted_date("05/11/2026", "2026-11-20")
+    ('2026-11-05', False)
+    >>> parse_posted_date("Đăng 2 tuần trước", "2026-11-20T10:00:00+07:00")
+    ('2026-11-06', True)
+    >>> parse_posted_date("Posted 3 hours ago", "2026-11-20")
+    ('2026-11-20', True)
+    """
+    from datetime import date, timedelta
+
+    text = (text or "").strip()
+    crawl_day = date.fromisoformat(str(crawled_at)[:10])
+    if m := _RELATIVE_RE.search(text):
+        unit = m.group(2).lower().rstrip("s")
+        return (crawl_day - timedelta(days=int(m.group(1)) * _DAYS_PER_UNIT[unit])).isoformat(), True
+    if re.search(r"hôm nay|today", text, re.I) and "Cập nhật" not in text:
+        return crawl_day.isoformat(), True
+    if m := re.search(r"(\d{4})-(\d{2})-(\d{2})", text):
+        found, derived = date(*map(int, m.groups())), False
+    elif m := re.search(r"Cập nhật:\s*(\d{1,2})[-/](\d{1,2})[-/](\d{4})", text):   # CareerViet: chỉ có ngày cập nhật
+        found, derived = date(int(m.group(3)), int(m.group(2)), int(m.group(1))), True
+    elif m := re.search(r"(\d{1,2})[-/](\d{1,2})[-/](\d{4})", text):              # kiểu Việt Nam: ngày/tháng/năm
+        found, derived = date(int(m.group(3)), int(m.group(2)), int(m.group(1))), False
+    else:
+        return None, False
+    return (found.isoformat(), derived) if found <= crawl_day else (None, False)
+
+
+# ---------------------------------------------------------------- hình thức, kinh nghiệm
+def normalize_work_type(text):
+    """'At office' -> 'onsite', 'Kết hợp ... (Hybrid)' -> 'hybrid'. None nếu không rõ."""
+    t = (text or "").lower() if isinstance(text, str) else ""
+    if re.search(r"hybrid|kết hợp", t):
+        return "hybrid"
+    if re.search(r"remote|từ xa", t):
+        return "remote"
+    if re.search(r"onsite|on-site|văn phòng|at office|trực tiếp|in[_ ]person", t):
+        return "onsite"
+    return None
+
+
+def parse_experience(text):
+    """'2 năm' -> 2, 'Không yêu cầu' -> 0, '' -> None"""
+    t = text if isinstance(text, str) else ""
+    if re.search(r"không yêu cầu|no experience|chưa có", t, re.I):
+        return 0
+    m = re.search(r"\d+", t)
+    return int(m.group()) if m and int(m.group()) <= 20 else None
+
+
+def level_from_experience(years):
+    """Ước lượng cấp bậc khi tiêu đề không ghi: dùng khi cần lấp chỗ trống, phải đánh dấu là suy ra."""
+    if years is None:
+        return None
+    return "Junior" if years <= 1 else "Middle" if years <= 4 else "Senior"
+
+
+EUROPE_CODES = set("AT BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MT NL NO PL PT RO SE SI SK".split())
+
+
+def region_from_country(code, city=None):
+    if code == "US":
+        return "Mỹ"
+    if code in EUROPE_CODES:
+        return "Châu Âu"
+    if code == "VN":
+        return classify_region(city, "Việt Nam khác")
+    return "Khác"
