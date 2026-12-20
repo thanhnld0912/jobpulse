@@ -12,11 +12,13 @@ if not "%BRANCH%"=="main" (
     goto end
 )
 
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"') do set TODAY=%%d
+
 git pull --rebase --autostash || goto end
 uv run --no-project --python 3.12 --with requests --with beautifulsoup4 python crawl.py itviec --max-pages 45 || goto end
 
 git add data/crawled/itviec data/crawled/runs.csv
-git commit -m "Crawl ITviec %date%" -- data/crawled/itviec data/crawled/runs.csv || goto end
+git commit -m "chore(data): crawl itviec %TODAY%" -- data/crawled/itviec data/crawled/runs.csv || goto end
 git pull --rebase --autostash && git push
 
 :end

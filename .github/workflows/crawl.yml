@@ -59,7 +59,7 @@ jobs:
             echo "Không có dữ liệu mới"
             exit 0
           fi
-          git commit -m "Crawl $(date +%F)"
+          git commit -m "chore(data): crawl $(date +%F)"
           git pull --rebase
           git push
 
