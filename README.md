@@ -59,7 +59,7 @@ Cột `role` là nhóm nghề, giá trị `Khác` nghĩa là không phải việ
 jobpulse/
   contract.py          định dạng chung của 1 tin, danh sách vùng, tỉ giá   (cả nhóm, chỉ sửa khi đồng ý)
   crawlers/base.py     BaseCrawler: robots.txt, nghỉ giữa request, thử lại, ghi file   (A)
-  crawlers/*.py        mỗi trang một crawler: vietnamworks (A, xong), itviec (A), saramin (B)
+  crawlers/*.py        mỗi trang một crawler: vietnamworks (A, xong), itviec (A, xong), saramin (B)
                        topcv.py: bỏ, TopCV chặn bằng Cloudflare (403) từ 20/12
   normalize.py         regex tách lương, nhóm nghề, cấp bậc, vùng, kỹ năng (B)
   trends.py            điểm "đang lên"                                      (C)
