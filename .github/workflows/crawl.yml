@@ -9,7 +9,7 @@ on:
   workflow_dispatch:         # cho phép bấm "Run workflow" trên tab Actions để chạy tay
     inputs:
       sources:
-        description: "Nguồn cần crawl, cách nhau bằng dấu cách (để trống = tất cả)"
+        description: "Nguồn cần crawl, cách nhau bằng dấu cách (để trống = arbeitnow remotive vietnamworks)"
         required: false
         default: ""
       max_pages:
@@ -43,7 +43,10 @@ jobs:
         env:
           SOURCES: ${{ github.event.inputs.sources }}
           MAX_PAGES: ${{ github.event.inputs.max_pages || '45' }}
+        # Không có itviec: ITviec trả 403 cho máy chủ GitHub (thử 20/12), nên chạy từ máy A
+        # bằng crawl_itviec.bat. Không có topcv: TopCV chặn bằng Cloudflare.
         run: |
+          SOURCES="${SOURCES:-arbeitnow remotive vietnamworks}"
           uv run --no-project --python 3.12 --with requests --with beautifulsoup4 \
             python crawl.py $SOURCES --max-pages "$MAX_PAGES"
 

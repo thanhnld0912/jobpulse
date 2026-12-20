@@ -25,7 +25,9 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 
 `data/jobpulse.db` không có trên GitHub. Sau mỗi lần `git pull`, chạy lại `python build_db.py`.
 
-**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow".
+**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub chỉ crawl Arbeitnow, Remotive và VietnamWorks.
+
+**ITviec chạy từ máy A:** ITviec trả lỗi 403 cho máy chủ GitHub nên không crawl trên Actions (theo quy định: gặp 403 thì dừng, không lách). Ở máy nhà vẫn crawl được: A bấm đúp `crawl_itviec.bat` mỗi ngày (hoặc đặt lịch bằng Task Scheduler). File này tự `git pull`, crawl ITviec rồi commit và push `data/crawled/itviec/`. Cần có [uv](https://docs.astral.sh/uv/) và git đã đăng nhập.
 
 ## Dữ liệu có sẵn
 
