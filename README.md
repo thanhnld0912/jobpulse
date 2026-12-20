@@ -85,43 +85,35 @@ Arbeitnow chỉ giữ tin trong khoảng 7 ngày gần nhất, nên **phải cra
 
 ## Chia việc
 
-Cập nhật 20/12 (lần 2): phần crawl đã xong và chạy tự động (VietnamWorks, ITviec, Arbeitnow, Remotive). A chỉ còn theo dõi crawl hằng ngày; phần còn lại chia cho B, C, D. Mỗi người làm trên nhánh riêng, gộp vào `main` bằng pull request.
+Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Không thêm nguồn crawl mới ngoài Saramin.
 
-| Người | Việc | File của mình | Xong khi |
+| | Phần | Việc (hạn) | File của mình |
 |---|---|---|---|
-| **A** | 1. Theo dõi crawl tự động mỗi sáng (tab Actions), chạy `crawl_itviec.bat` mỗi ngày. Trang nào đổi giao diện hoặc chặn thì sửa crawler hoặc bỏ nguồn đó. 2. Lấy mô tả đầy đủ cho VietnamWorks: hiện mỗi tin chỉ có khoảng 770 ký tự (tin tháng 11 khoảng 5.200), nên đếm thiếu kỹ năng và B khó xếp nhóm nghề. 3. Crawler Saramin (robots.txt cho phép trang tin tuyển dụng, kiểm tra lại trước khi viết) | `jobpulse/crawlers/`, `.github/workflows/crawl.yml`, `crawl_itviec.bat` | 21/12: mô tả VietnamWorks đầy đủ, hoặc ghi rõ vì sao không lấy được. 22/12: Saramin chạy. Đến 26/12, ngày nào cũng có dữ liệu mới |
-| **B** | 1. Thêm quy tắc tiếng Việt vào `normalize.py`: khoảng một nửa tin VietnamWorks đang rơi vào `Khác`, ví dụ "Kỹ sư Nền tảng Dữ liệu", "Chuyên viên Phân tích dữ liệu". 2. Thêm `itviec` vào `SOURCE_DEFAULT_REGION` trong `contract.py` (báo cả nhóm trước). 3. Các hàm thêm/sửa/xóa nguồn cho trang Admin | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` | 21/12: tỉ lệ `Khác` của VietnamWorks giảm rõ, có số liệu trước và sau. 23/12: hàm CRUD có test |
-| **C** | 1. Nghề đang lên cho dữ liệu Việt Nam (`trends.py` hiện so 7 ngày, chưa tách Việt Nam). 2. So sánh Việt Nam tháng 11 với tháng 12: bảng `vn_baseline_nov` so với tin VietnamWorks, chỉ trong 5 nghề dữ liệu/AI. 3. Kỹ năng tăng nhanh. 4. Model dự đoán lương (train trên `postings_desc`) | `jobpulse/trends.py`, `jobpulse/vn_compare.py`, `jobpulse/skills_trend.py`, `jobpulse/salary_model.py` | 23/12: có bảng kết quả 1, 2, 3. 24/12: model có sai số (MAE) trên tập test |
-| **D** | 1. Nhận phần nền web ở nhánh `feat/web-base` (đã có 3 trang chạy được: Tổng quan, Chi tiết nghề, Lịch sử crawl), gộp vào `main`. 2. Thêm biểu đồ (Chart.js), bộ lọc theo vùng. 3. Hiển thị kết quả của C. 4. Trang Admin thêm/sửa/xóa nguồn bằng hàm của B. 5. Không bắt buộc: đưa lên Vercel (hướng dẫn trong README ở nhánh `feat/web-base`) | `web/` | 23/12: Dashboard có biểu đồ, số liệu thật. 24/12: đủ 3 trang và Admin |
+| **A** | Dữ liệu | Theo dõi crawl mỗi sáng, chạy `crawl_itviec.bat` (đến 26/12) · Lấy mô tả đầy đủ cho VietnamWorks (21/12) · Crawler Saramin (22/12) · Trang "Nguồn dữ liệu": biểu đồ số tin theo nguồn, theo ngày, theo vùng, tỉ lệ có lương (24/12) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `web/templates/sources.html` |
+| **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Thêm `itviec` vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
+| **C** | Phân tích | Nghề đang lên ở Việt Nam · Tháng 11 so với tháng 12 · Kỹ năng tăng nhanh (23/12) · Model lương có MAE (24/12) · Ghép báo cáo (26/12) | `jobpulse/trends.py`, `vn_compare.py`, `skills_trend.py`, `salary_model.py` |
+| **D** | Web | Gộp `feat/web-base` vào `main` (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) · Vercel nếu kịp | `web/` (trừ `web/templates/sources.html`) |
 
-Cách phối hợp giữa các phần:
-- **C → D:** C viết hàm trả về list/dict (giống `rising_roles`), D chỉ gọi hàm và vẽ. D không viết SQL phân tích trong web.
-- **B → D:** B viết hàm CRUD trong `jobpulse/crud.py`, D gọi hàm đó từ trang Admin.
-- **B sửa `normalize.py` thì số liệu của C và D đổi theo.** Sau khi gộp, B báo cả nhóm chạy lại `build_db.py`.
-- Gặp lỗi crawl hoặc thiếu dữ liệu thì báo A.
+Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và vẽ (D không viết SQL phân tích trong web). B viết hàm CRUD, D gọi từ trang Admin. B sửa `normalize.py` xong thì báo cả nhóm chạy lại `build_db.py`. Crawl lỗi hoặc thiếu dữ liệu thì báo A.
 
-### Thuyết trình
+**Thuyết trình**, mỗi người thời gian bằng nhau, tự trả lời câu hỏi phần mình, làm slide và chương báo cáo phần mình:
 
-Mỗi người nói phần mình làm, thời gian bằng nhau, và tự trả lời câu hỏi về phần đó.
-
-| Thứ tự | Người | Nội dung |
-|---|---|---|
-| 1 | A | Bài toán. Lấy dữ liệu từ đâu, tôn trọng robots.txt, vì sao bỏ TopCV (Cloudflare 403), CareerViet và LinkedIn (robots.txt cấm), vì sao ITviec chạy ở máy nhà, crawl tự động mỗi ngày bằng GitHub Actions, số tin thu được theo ngày |
-| 2 | B | Từ dữ liệu thô đến database: ví dụ "Đăng 2 tuần trước" đổi thành ngày, "$ 1,000-1,500 /tháng" đổi thành VND, tỉ lệ `Khác` trước và sau khi sửa quy tắc, sơ đồ các bảng |
-| 3 | C | Kết quả: nghề nào đang lên ở Việt Nam và trên thế giới, tháng 12 so với tháng 11, kỹ năng tăng nhanh, model lương sai số bao nhiêu |
-| 4 | D | Demo web trực tiếp, hạn chế của dự án, hướng phát triển |
-
-Mỗi người làm slide và viết chương báo cáo cho phần mình; D ghép slide, C ghép báo cáo.
+| | Nội dung |
+|---|---|
+| A | Lấy dữ liệu từ đâu, robots.txt, vì sao bỏ TopCV, CareerViet, LinkedIn, crawl tự động; trang "Nguồn dữ liệu" |
+| B | Từ dữ liệu thô đến database: đổi ngày, đổi lương sang VND, tỉ lệ `Khác` trước và sau, sơ đồ bảng |
+| C | Nghề đang lên, tháng 12 so với tháng 11, kỹ năng tăng nhanh, model lương sai bao nhiêu |
+| D | Demo web, hạn chế, hướng phát triển |
 
 ## Lịch
 
 | Ngày | Mốc phải xong |
 |---|---|
 | 20/12 | Crawl tự động chạy với VietnamWorks, ITviec, Arbeitnow, Remotive (xong). Nền web có ở nhánh `feat/web-base` |
-| 21/12 | B: tỉ lệ `Khác` giảm rõ. D: gộp `feat/web-base` vào `main`, ai cũng chạy được web ở máy |
+| 21/12 | A: mô tả VietnamWorks đầy đủ. B: tỉ lệ `Khác` giảm rõ. D: gộp `feat/web-base` vào `main`, ai cũng chạy được web ở máy |
 | 22/12 | A: crawler Saramin chạy |
-| 23/12 | C: có kết quả nghề đang lên ở Việt Nam, tháng 11 so với tháng 12, kỹ năng tăng nhanh. D: Dashboard có biểu đồ |
-| 24/12 | Đủ tính năng: chi tiết nghề, Admin, model lương |
+| 23/12 | B: hàm CRUD có test. C: có kết quả nghề đang lên ở Việt Nam, tháng 11 so với tháng 12, kỹ năng tăng nhanh. D: Dashboard có biểu đồ |
+| 24/12 | Đủ tính năng: chi tiết nghề, Admin, trang Nguồn dữ liệu, model lương |
 | 25/12 | **Tối nay dừng thêm tính năng**, chỉ sửa lỗi. Mỗi người nộp slide phần mình |
 | 26/12 | Crawl lần cuối, ghép báo cáo và slide, tập thuyết trình cả nhóm ít nhất 1 lần |
 | 27/12 | Báo cáo |
