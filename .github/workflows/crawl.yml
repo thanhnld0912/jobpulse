@@ -43,8 +43,7 @@ jobs:
         env:
           SOURCES: ${{ github.event.inputs.sources }}
           MAX_PAGES: ${{ github.event.inputs.max_pages || '45' }}
-        # Không có itviec: ITviec trả 403 cho máy chủ GitHub (thử 20/12), nên chạy từ máy A
-        # bằng crawl_itviec.bat. Không có topcv: TopCV chặn bằng Cloudflare.
+        # Không crawl ITviec và TopCV: cả hai trả 403 (thử 20/12), theo quy định thì dừng, không lách.
         run: |
           SOURCES="${SOURCES:-arbeitnow remotive vietnamworks remoteok jobicy himalayas jobtech mycareersfuture hnhiring}"
           uv run --no-project --python 3.12 --with requests --with beautifulsoup4 \
