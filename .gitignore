@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Database được tạo lại bằng build_db.py
+data/*.db
+data/*.db-journal
+
+# Nhật ký chạy tự động
+data/crawled/*.log
+
+# Editor / hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
