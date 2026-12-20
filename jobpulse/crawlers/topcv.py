@@ -1,4 +1,8 @@
-"""TopCV: CHƯA LÀM, người A viết tiếp (dùng làm mẫu cho VietnamWorks).
+"""TopCV: KHÔNG LÀM. Ngày 20/12/2026 mọi trang tìm việc của TopCV trả 403 kèm trang kiểm tra Cloudflare
+("Just a moment..."). Theo quy tắc của nhóm thì dừng, không vượt qua. Nguồn Việt Nam thay thế: vietnamworks.py
+(đã chạy được), ITviec và Saramin (robots.txt cho phép, trang trả 200).
+
+Hướng dẫn cũ, giữ lại để tham khảo khi viết crawler đọc HTML (ITviec, Saramin):
 
 robots.txt của TopCV (kiểm tra ngày 20/12/2026) không cấm các trang tìm việc. CareerViet cấm /vi/jobs/*
 nên nhóm không crawl CareerViet.

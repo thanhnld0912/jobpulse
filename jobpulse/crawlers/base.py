@@ -57,6 +57,13 @@ class BaseCrawler:
 
     def get(self, url, **kwargs):
         """GET có kiểm tra robots.txt, nghỉ `delay` giây và thử lại khi lỗi mạng, 429 hoặc 5xx."""
+        return self._request("GET", url, **kwargs)
+
+    def post(self, url, **kwargs):
+        """POST (ví dụ gọi API tìm kiếm nhận JSON), cùng quy tắc như get()."""
+        return self._request("POST", url, **kwargs)
+
+    def _request(self, method, url, **kwargs):
         if not self.allowed(url):
             raise PermissionError(f"robots.txt không cho phép đọc {url}")
         for attempt in range(1, self.retries + 1):
@@ -65,7 +72,7 @@ class BaseCrawler:
                 time.sleep(wait)
             self._last_request = time.monotonic()
             try:
-                response = self.session.get(url, timeout=30, **kwargs)
+                response = self.session.request(method, url, timeout=30, **kwargs)
             except requests.RequestException:
                 if attempt == self.retries:
                     raise
