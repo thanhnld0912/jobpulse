@@ -65,6 +65,9 @@ jobpulse/
                        topcv.py: bỏ, TopCV chặn bằng Cloudflare (403) từ 20/12
   normalize.py         regex tách lương, nhóm nghề, cấp bậc, vùng, kỹ năng (B)
   trends.py            điểm "đang lên"                                      (C)
+  source_stats.py      số liệu về các nguồn crawl, trả về list/dict          (A)
+viz/                   trang trực quan nguồn dữ liệu, mở index.html bằng trình duyệt (A)
+docs/tong-quan.html    trang tổng quan dự án: luồng dữ liệu, ai làm gì, lịch
 web/                   ứng dụng Flask, chưa có                              (D)
 crawl.py               chạy crawler
 build_db.py            tạo database                                         (B)
@@ -89,10 +92,10 @@ Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp và
 
 | | Phần | Việc (hạn) | File của mình |
 |---|---|---|---|
-| **A** | Dữ liệu | Theo dõi crawl mỗi sáng, chạy `crawl_itviec.bat` (đến 26/12) · Lấy mô tả đầy đủ cho VietnamWorks (21/12) · Crawler Saramin (22/12) · Trang "Nguồn dữ liệu": biểu đồ số tin theo nguồn, theo ngày, theo vùng, tỉ lệ có lương (24/12) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `web/templates/sources.html` |
+| **A** | Dữ liệu | Theo dõi crawl mỗi sáng, chạy `crawl_itviec.bat` (đến 26/12) · Lấy mô tả đầy đủ cho VietnamWorks (21/12) · Crawler Saramin (22/12) · Trang trực quan "Nguồn dữ liệu" `viz/index.html` theo bài Visualization: bản đồ, số tin theo ngày, cộng dồn, word cloud, mạng kỹ năng PageRank (khung đã có, 24/12 hoàn thiện với dữ liệu ITviec, Saramin) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `viz/` |
 | **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Thêm `itviec` vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
 | **C** | Phân tích | Nghề đang lên ở Việt Nam · Tháng 11 so với tháng 12 · Kỹ năng tăng nhanh (23/12) · Model lương có MAE (24/12) · Ghép báo cáo (26/12) | `jobpulse/trends.py`, `vn_compare.py`, `skills_trend.py`, `salary_model.py` |
-| **D** | Web | Gộp `feat/web-base` vào `main` (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) · Vercel nếu kịp | `web/` (trừ `web/templates/sources.html`) |
+| **D** | Web | Gộp `feat/web-base` vào `main` (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) · Vercel nếu kịp | `web/` |
 
 Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và vẽ (D không viết SQL phân tích trong web). B viết hàm CRUD, D gọi từ trang Admin. B sửa `normalize.py` xong thì báo cả nhóm chạy lại `build_db.py`. Crawl lỗi hoặc thiếu dữ liệu thì báo A.
 
