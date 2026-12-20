@@ -101,33 +101,27 @@ footer{font-size:14px;color:var(--soft)}
      <!-- nguồn -->
      <g fill="none" stroke="currentColor" stroke-width="2">
       <rect x="20" y="36" width="170" height="38"/><rect x="20" y="84" width="170" height="38"/><rect x="20" y="132" width="170" height="38"/>
-      <rect x="20" y="206" width="170" height="38"/>
-      <rect x="20" y="270" width="170" height="38" stroke-dasharray="6 5"/>
+      <rect x="20" y="206" width="170" height="38" stroke-dasharray="6 5"/>
      </g>
-     <text x="34" y="60">Arbeitnow</text><text x="34" y="108">Remotive</text><text x="34" y="156">VietnamWorks</text>
-     <text x="34" y="230">ITviec</text><text x="34" y="294">Saramin (22/12)</text>
+     <text x="34" y="60">VietnamWorks</text><text x="34" y="108">Arbeitnow, Remotive</text><text x="34" y="156">6 nguồn nước ngoài</text>
+     <text x="34" y="230">Saramin (22/12)</text>
      <!-- thu thập -->
      <rect x="240" y="64" width="170" height="78" fill="currentColor"/>
      <text x="254" y="94" fill="var(--bg)" font-weight="700" font-size="15">GitHub Actions</text>
      <text x="254" y="116" fill="var(--bg)">7:00 mỗi sáng, tự động</text>
-     <rect x="240" y="196" width="170" height="78" fill="none" stroke="var(--red)" stroke-width="3"/>
-     <text x="254" y="226" font-weight="700" font-size="15">Máy của A</text>
-     <text x="254" y="248">crawl_itviec.bat</text>
      <!-- mũi tên nguồn → thu thập -->
      <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar)">
       <path d="M190 55H215V92H238"/><path d="M190 103H238"/><path d="M190 151H215V114H238"/>
-      <path d="M190 225H238"/>
-      <path d="M190 289H215V134H238" stroke-dasharray="5 4"/>
+      <path d="M190 225H215V134H238" stroke-dasharray="5 4"/>
      </g>
-     <text x="196" y="215" font-size="11" fill="var(--red)">GitHub bị 403</text>
      <!-- lưu trữ -->
      <rect x="450" y="128" width="150" height="82" fill="none" stroke="currentColor" stroke-width="2"/>
      <text x="464" y="158" font-weight="700" font-size="15">data/crawled/</text>
      <text x="464" y="180">1 file .jsonl.gz</text><text x="464" y="198">mỗi nguồn mỗi ngày</text>
      <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar)">
-      <path d="M410 103H430V150H448"/><path d="M410 235H430V188H448"/>
+      <path d="M410 103H430V150H448"/>
      </g>
-     <text x="414" y="96" font-size="11">commit</text><text x="414" y="252" font-size="11">push</text>
+     <text x="414" y="96" font-size="11">commit</text>
      <!-- xử lý -->
      <rect x="640" y="36" width="160" height="70" fill="none" stroke="currentColor" stroke-width="2"/>
      <text x="654" y="64" font-weight="700" font-size="15">build_db.py</text><text x="654" y="86">normalize.py · B</text>
@@ -143,7 +137,7 @@ footer{font-size:14px;color:var(--soft)}
      <text x="604" y="64" font-size="11">đọc</text><text x="726" y="123" font-size="11">tạo</text><text x="726" y="221" font-size="11">đọc</text>
      <!-- hiển thị -->
      <rect x="840" y="120" width="145" height="98" fill="none" stroke="currentColor" stroke-width="2"/>
-     <text x="854" y="150" font-weight="700" font-size="15">Web Flask</text><text x="854" y="172">Tổng quan, Nghề,</text><text x="854" y="190">Admin</text><text x="854" y="208" fill-opacity=".6">Vercel: tuỳ chọn</text>
+     <text x="854" y="150" font-weight="700" font-size="15">Trang web</text><text x="854" y="172">Tổng quan, Nghề,</text><text x="854" y="190">Admin</text><text x="854" y="208" fill-opacity=".6">đưa lên Vercel</text>
      <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar)">
       <path d="M800 169H838"/><path d="M800 270H820V200H838"/>
      </g>
@@ -154,20 +148,20 @@ footer{font-size:14px;color:var(--soft)}
   </figure>
 
   <div class="kpis">
-   <div class="kpi"><b>4.280</b><span>Arbeitnow (châu Âu)</span></div>
-   <div class="kpi"><b>745</b><span>VietnamWorks</span></div>
-   <div class="kpi"><b>460</b><span>ITviec, chạy ở máy A</span></div>
+   <div class="kpi"><b>746</b><span>VietnamWorks</span></div>
+   <div class="kpi"><b>4.354</b><span>Arbeitnow (châu Âu)</span></div>
+   <div class="kpi"><b>4.094</b><span>6 nguồn nước ngoài mới</span></div>
    <div class="kpi"><b>13</b><span>Remotive</span></div>
    <div class="kpi warn"><b>7 ngày</b><span>còn lại đến 27/12</span></div>
   </div>
-  <p class="note">Số tin của lần crawl ngày 20/12. ITviec là lần chạy thử ở máy nhà.</p>
+  <p class="note">Số tin của lần crawl ngày 20/12. 6 nguồn mới: Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.</p>
  </div>
 </section>
 
 <section class="band" id="nguon">
  <div class="in">
-  <h2>5 nguồn, không thêm nữa</h2>
-  <p class="lead">4 nguồn đang chạy mỗi ngày, Saramin là nguồn cuối cùng. Các trang còn lại bị chặn hoặc robots.txt cấm.</p>
+  <h2>10 nguồn, không thêm nữa</h2>
+  <p class="lead">9 nguồn GitHub tự crawl mỗi sáng, Saramin là nguồn cuối cùng. Trang nào trả 403 (chặn bot) hoặc robots.txt cấm thì bỏ.</p>
   <div class="cols" id="cols"></div>
   <p class="note">Quy định nhóm: tuân thủ robots.txt, nghỉ ít nhất 3 giây giữa các request, gặp 403 hoặc Cloudflare thì dừng, không tìm cách vượt qua. Web chỉ hiện số liệu tổng hợp và link về tin gốc, không đăng lại mô tả công việc.</p>
  </div>
@@ -198,11 +192,12 @@ footer{font-size:14px;color:var(--soft)}
 <section class="band panel" id="bat-dau">
  <div class="in two">
   <div>
-   <h2>Các nhánh chờ gộp</h2>
+   <h2>Mỗi lần bắt đầu làm</h2>
    <ol class="steps">
-    <li><p><a href="https://github.com/thanhnld0912/jobpulse/pull/new/docs/compact-task-split">docs/compact-task-split</a><br>Bảng chia việc gọn. A gộp.</p></li>
-    <li><p><a href="https://github.com/thanhnld0912/jobpulse/pull/new/feat/source-viz">feat/source-viz</a><br>Trang trực quan nguồn dữ liệu và trang tổng quan này. Gộp sau bước 1.</p></li>
-    <li><p><a href="https://github.com/thanhnld0912/jobpulse/pull/new/feat/web-base">feat/web-base</a><br>Nền web 3 trang. D nhận, gộp trước 21/12.</p></li>
+    <li><p><code>git switch main</code> rồi <code>git pull</code><br>Lấy code và dữ liệu mới nhất.</p></li>
+    <li><p><code>uv run --no-project --with-requirements requirements.txt python build_db.py</code><br>Tạo lại database với tin mới.</p></li>
+    <li><p><code>git switch -c feat/ten-viec</code><br>Làm trên nhánh riêng, chỉ sửa file của mình.</p></li>
+    <li><p><code>git push -u origin feat/ten-viec</code><br>Lên GitHub bấm Create pull request để gộp vào main.</p></li>
    </ol>
    <h2 style="margin-top:34px">Lần đầu lấy code</h2>
    <pre>git clone https://github.com/thanhnld0912/jobpulse.git
@@ -218,7 +213,7 @@ uv run --no-project --with-requirements requirements.txt python build_db.py</pre
     <li><b>Tên nhánh</b><code>loại/mô-tả-ngắn</code>, ví dụ <code>feat/saramin-crawler</code>, <code>fix/role-rules</code></li>
     <li><b>Commit</b><code>loại(phạm vi): mô tả</code> tiếng Anh, ví dụ <code>feat(crawler): add Saramin crawler</code></li>
     <li><b>Loại</b><code>feat</code> tính năng, <code>fix</code> sửa lỗi, <code>docs</code> tài liệu, <code>test</code>, <code>refactor</code>, <code>ci</code> GitHub Actions, <code>chore</code> việc vặt và dữ liệu</li>
-    <li><b>Không tự commit <code>data/crawled/</code></b>Bot commit mỗi sáng. Ngoại lệ: A commit ITviec bằng <code>crawl_itviec.bat</code></li>
+    <li><b>Không tự commit <code>data/crawled/</code></b>Bot tự commit mỗi sáng</li>
     <li><b><code>contract.py</code></b>Chỉ sửa khi cả nhóm đồng ý</li>
     <li><b>Repo để Private</b><code>data/external/</code> không đưa lên GitHub</li>
    </ul>
@@ -234,16 +229,24 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 const groups = [
  {cls:'on', title:'Đang chạy', items:[
-  ['Arbeitnow','4.280','API miễn phí, chủ yếu châu Âu. GitHub Actions'],
-  ['Remotive','13','API miễn phí, tin remote có lương. GitHub Actions'],
-  ['VietnamWorks','745','API tìm kiếm. GitHub Actions. Mô tả đang bị ngắn, A sửa trước 21/12'],
-  ['ITviec','460','GitHub bị 403, nên chạy từ máy A bằng crawl_itviec.bat'],
+  ['VietnamWorks','746','Việt Nam. Mô tả đang bị ngắn, A sửa trước 21/12'],
+  ['Arbeitnow','4.354','Chủ yếu Đức và châu Âu, không có lương'],
+  ['Himalayas','998','Tin remote, ghi nước tuyển, một phần có lương'],
+  ['JobTech','1.000','Thụy Điển, dữ liệu mở của nhà nước'],
+  ['MyCareersFuture','999','Singapore, cổng việc làm nhà nước, gần như tin nào cũng có lương'],
+  ['HN Who is hiring','707','Phần lớn ở Mỹ, 3 tháng gần nhất'],
+  ['Jobicy','291','Tin remote ngành kỹ thuật, một nửa có lương'],
+  ['Remote OK','99','Tin remote, nhiều tin ở Mỹ'],
+  ['Remotive','13','Tin remote có lương'],
  ]},
  {cls:'maybe', title:'Đang làm', items:[
   ['Saramin','22/12','A viết crawler. robots.txt cho phép trang tin tuyển dụng'],
  ]},
  {cls:'no', title:'Không crawl', items:[
+  ['ITviec','','403 với máy chủ GitHub'],
   ['TopCV','','403 Cloudflare'],
+  ['Arbeitsagentur (Đức)','','403'],
+  ['Landing.jobs','','robots.txt cấm'],
   ['JobsGO','','403 Cloudflare'],
   ['CareerViet','','robots.txt cấm /vi/jobs/*'],
   ['LinkedIn','','robots.txt cấm mọi bot không được phép, điều khoản cấm thu thập tự động'],
@@ -256,15 +259,16 @@ document.getElementById('cols').innerHTML = groups.map(g => `
 
 const people = [
  {k:'A', role:'Dữ liệu', tasks:[
-   ['Theo dõi crawl mỗi sáng, chạy crawl_itviec.bat','đến 26/12'],
+   ['Theo dõi crawl mỗi sáng','đến 26/12'],
    ['Mô tả VietnamWorks đầy đủ','21/12'],
    ['Crawler Saramin','22/12'],
    ['Trang trực quan viz/: bản đồ, theo ngày, word cloud, mạng kỹ năng','24/12']],
   files:'crawlers/, source_stats.py, viz/',
-  talk:'Lấy dữ liệu từ đâu, vì sao bỏ TopCV, CareerViet, LinkedIn, trang Nguồn dữ liệu'},
+  talk:'Lấy dữ liệu từ đâu, vì sao bỏ ITviec, TopCV, CareerViet, LinkedIn, trang Nguồn dữ liệu'},
  {k:'B', role:'Database', tasks:[
    ['Quy tắc tiếng Việt, giảm nhóm Khác','21/12'],
-   ['Thêm itviec vào contract.py, báo nhóm trước','21/12'],
+   ['Đọc lương kiểu nước ngoài: USD/năm, USD/giờ, SGD/tháng','21/12'],
+   ['Thêm 6 nguồn mới, tỉ giá SGD, SEK vào contract.py, báo nhóm trước','21/12'],
    ['Hàm thêm/sửa/xoá nguồn, có test','23/12']],
   files:'normalize.py, build_db.py, crud.py',
   talk:'Dữ liệu thô thành database: đổi ngày, lương, tỉ lệ Khác trước và sau'},
@@ -277,10 +281,10 @@ const people = [
   files:'trends.py, vn_compare.py, skills_trend.py, salary_model.py',
   talk:'Nghề đang lên, tháng 12 so với 11, kỹ năng, model lương'},
  {k:'D', role:'Web', tasks:[
-   ['Gộp feat/web-base vào main','21/12'],
+   ['Dựng web trong web/, đưa lên Vercel','21/12'],
    ['Biểu đồ, lọc theo vùng','23/12'],
    ['Gắn kết quả C, trang của A, Admin dùng hàm B','24/12'],
-   ['Ghép slide; Vercel nếu kịp','25/12']],
+   ['Ghép slide','25/12']],
   files:'web/',
   talk:'Demo web, hạn chế, hướng phát triển'},
 ];
@@ -290,8 +294,8 @@ document.getElementById('people').innerHTML = people.map(p => `
  <p class="talk"><b>Thuyết trình:</b> ${esc(p.talk)}</p></article>`).join('');
 
 const days = [
- ['20/12','done',[['','Crawl tự động chạy, nền web xong','ok']]],
- ['21/12','',[['A','Mô tả VietnamWorks đầy đủ'],['B','Tỉ lệ Khác giảm rõ'],['D','Gộp web vào main']]],
+ ['20/12','done',[['','Crawl tự động chạy với 9 nguồn','ok']]],
+ ['21/12','',[['A','Mô tả VietnamWorks đầy đủ'],['B','Tỉ lệ Khác giảm rõ'],['D','Web chạy, có link Vercel']]],
  ['22/12','',[['A','Saramin chạy']]],
  ['23/12','',[['B','Hàm CRUD có test'],['C','Bảng nghề lên, T11 so với T12, kỹ năng'],['D','Dashboard có biểu đồ']]],
  ['24/12','',[['A','Trang Nguồn dữ liệu'],['C','Model lương có MAE'],['D','Đủ các trang và Admin']]],

@@ -13,7 +13,7 @@ from itertools import combinations
 from jobpulse.contract import DB_PATH
 
 VN_REGIONS = ("Hà Nội", "TP.HCM", "Đà Nẵng", "Việt Nam khác")
-VN_SOURCES = ("vietnamworks", "itviec", "topcv")   # Saramin là trang Hàn Quốc, không thêm ", Việt Nam"
+VN_SOURCES = ("vietnamworks",)   # Saramin là trang Hàn Quốc, không thêm ", Việt Nam"
 # Địa điểm không đặt lên bản đồ được
 NOT_A_PLACE = {"", "remote", "quốc tế", "worldwide", "anywhere", "hybrid", "onsite", "global", "us only"}
 

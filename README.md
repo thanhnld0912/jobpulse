@@ -27,7 +27,7 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 
 **Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub crawl VietnamWorks và 8 nguồn nước ngoài: Arbeitnow, Remotive, Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.
 
-**ITviec chạy từ máy A:** ITviec trả lỗi 403 cho máy chủ GitHub nên không crawl trên Actions (theo quy định: gặp 403 thì dừng, không lách). Ở máy nhà vẫn crawl được: A bấm đúp `crawl_itviec.bat` mỗi ngày (hoặc đặt lịch bằng Task Scheduler). File này tự `git pull`, crawl ITviec rồi commit và push `data/crawled/itviec/`. Cần có [uv](https://docs.astral.sh/uv/) và git đã đăng nhập.
+**Không crawl ITviec và TopCV:** cả hai trả lỗi 403 (chặn bot) khi thử ngày 20/12. Theo quy định, gặp 403 thì bỏ, không tìm cách vượt qua.
 
 ## Dữ liệu có sẵn
 
@@ -67,8 +67,7 @@ Cột `role` là nhóm nghề, giá trị `Khác` nghĩa là không phải việ
 jobpulse/
   contract.py          định dạng chung của 1 tin, danh sách vùng, tỉ giá   (cả nhóm, chỉ sửa khi đồng ý)
   crawlers/base.py     BaseCrawler: robots.txt, nghỉ giữa request, thử lại, ghi file   (A)
-  crawlers/*.py        mỗi trang một crawler: vietnamworks, itviec (A, xong), saramin (A)
-                       topcv.py: bỏ, TopCV chặn bằng Cloudflare (403) từ 20/12
+  crawlers/*.py        mỗi trang một crawler: vietnamworks, 8 nguồn nước ngoài, saramin (A)
   normalize.py         regex tách lương, nhóm nghề, cấp bậc, vùng, kỹ năng (B)
   trends.py            điểm "đang lên"                                      (C)
   source_stats.py      số liệu về các nguồn crawl, trả về list/dict          (A)
@@ -94,14 +93,14 @@ Arbeitnow chỉ giữ tin trong khoảng 7 ngày gần nhất, nên **phải cra
 
 ## Chia việc
 
-Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Nguồn crawl đã chốt: VietnamWorks, ITviec, Saramin và 8 nguồn nước ngoài ở trên. Không thêm nữa.
+Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Nguồn crawl đã chốt: VietnamWorks, Saramin và 8 nguồn nước ngoài ở trên. Không thêm nữa.
 
 | | Phần | Việc (hạn) | File của mình |
 |---|---|---|---|
-| **A** | Dữ liệu | Theo dõi crawl mỗi sáng, chạy `crawl_itviec.bat` (đến 26/12) · Lấy mô tả đầy đủ cho VietnamWorks (21/12) · Crawler Saramin (22/12) · Trang trực quan "Nguồn dữ liệu" `viz/index.html` theo bài Visualization: bản đồ, số tin theo ngày, cộng dồn, word cloud, mạng kỹ năng PageRank (khung đã có, 24/12 hoàn thiện với dữ liệu ITviec, Saramin) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `viz/` |
-| **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Thêm `itviec` vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
+| **A** | Dữ liệu | Theo dõi crawl mỗi sáng (đến 26/12) · Lấy mô tả đầy đủ cho VietnamWorks (21/12) · Crawler Saramin (22/12) · Trang trực quan "Nguồn dữ liệu" `viz/index.html` theo bài Visualization: bản đồ, số tin theo ngày, cộng dồn, word cloud, mạng kỹ năng PageRank (khung đã có, 24/12 hoàn thiện với dữ liệu Saramin) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `viz/` |
+| **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Đọc lương kiểu nước ngoài (USD/năm, USD/giờ, SGD/tháng) · Thêm 6 nguồn mới và tỉ giá SGD, SEK vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
 | **C** | Phân tích | Nghề đang lên ở Việt Nam · Tháng 11 so với tháng 12 · Kỹ năng tăng nhanh (23/12) · Model lương có MAE (24/12) · Ghép báo cáo (26/12) | `jobpulse/trends.py`, `vn_compare.py`, `skills_trend.py`, `salary_model.py` |
-| **D** | Web | Gộp `feat/web-base` vào `main` (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) · Vercel nếu kịp | `web/` |
+| **D** | Web | Dựng web trong `web/`, đưa lên Vercel (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) | `web/` |
 
 Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và vẽ (D không viết SQL phân tích trong web). B viết hàm CRUD, D gọi từ trang Admin. B sửa `normalize.py` xong thì báo cả nhóm chạy lại `build_db.py`. Crawl lỗi hoặc thiếu dữ liệu thì báo A.
 
@@ -109,7 +108,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 
 | | Nội dung |
 |---|---|
-| A | Lấy dữ liệu từ đâu, robots.txt, vì sao bỏ TopCV, CareerViet, LinkedIn, crawl tự động; trang "Nguồn dữ liệu" |
+| A | Lấy dữ liệu từ đâu, robots.txt, vì sao bỏ ITviec, TopCV, CareerViet, LinkedIn, crawl tự động; trang "Nguồn dữ liệu" |
 | B | Từ dữ liệu thô đến database: đổi ngày, đổi lương sang VND, tỉ lệ `Khác` trước và sau, sơ đồ bảng |
 | C | Nghề đang lên, tháng 12 so với tháng 11, kỹ năng tăng nhanh, model lương sai bao nhiêu |
 | D | Demo web, hạn chế, hướng phát triển |
@@ -118,8 +117,8 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 
 | Ngày | Mốc phải xong |
 |---|---|
-| 20/12 | Crawl tự động chạy với VietnamWorks, ITviec, Arbeitnow, Remotive (xong). Nền web có ở nhánh `feat/web-base` |
-| 21/12 | A: mô tả VietnamWorks đầy đủ. B: tỉ lệ `Khác` giảm rõ. D: gộp `feat/web-base` vào `main`, ai cũng chạy được web ở máy |
+| 20/12 | Crawl tự động chạy với VietnamWorks và 8 nguồn nước ngoài (xong) |
+| 21/12 | A: mô tả VietnamWorks đầy đủ. B: tỉ lệ `Khác` giảm rõ. D: web chạy được và có link Vercel |
 | 22/12 | A: crawler Saramin chạy |
 | 23/12 | B: hàm CRUD có test. C: có kết quả nghề đang lên ở Việt Nam, tháng 11 so với tháng 12, kỹ năng tăng nhanh. D: Dashboard có biểu đồ |
 | 24/12 | Đủ tính năng: chi tiết nghề, Admin, trang Nguồn dữ liệu, model lương |
@@ -130,7 +129,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 ## Quy tắc làm việc
 
 - **Mỗi người làm trên nhánh riêng, trong thư mục của mình.** Dặn Claude không sửa file của người khác.
-- **Không ai tự commit `data/crawled/`.** GitHub Actions crawl lúc 7:00 mỗi sáng và tự commit. Ngoại lệ duy nhất: A commit dữ liệu ITviec bằng `crawl_itviec.bat`. Mỗi sáng `git pull` rồi chạy lại `build_db.py`. Muốn thử crawler mới ở máy thì được, nhưng đừng commit file dữ liệu sinh ra.
+- **Không ai tự commit `data/crawled/`.** GitHub Actions crawl lúc 7:00 mỗi sáng và tự commit. Mỗi sáng `git pull` rồi chạy lại `build_db.py`. Muốn thử crawler mới ở máy thì được, nhưng đừng commit file dữ liệu sinh ra.
 - **Đặt tên nhánh và commit theo [Conventional Commits](https://www.conventionalcommits.org/), viết bằng tiếng Anh.**
   - Nhánh: `<loại>/<mô-tả-ngắn>`, ví dụ `feat/saramin-crawler`, `fix/role-rules`, `docs/report`.
   - Commit: `<loại>(<phạm vi>): <mô tả>`, viết thường, thể mệnh lệnh, không chấm cuối, ví dụ `feat(crawler): add Saramin crawler`, `fix(normalize): map "Kỹ sư dữ liệu" to Data Engineer`.
@@ -138,7 +137,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
   - Phạm vi thường dùng: `crawler`, `crawl`, `normalize`, `db`, `trends`, `web`, `readme`, `data`.
 - **Ghép code lúc 21h mỗi tối** và chạy thử cả luồng.
 - **Mỗi người phải giải thích được code mình nộp.**
-- **Khi crawl:** tuân thủ robots.txt, nghỉ ít nhất 3 giây giữa các request. Nếu gặp 403 hoặc Cloudflare thì dừng, không tìm cách vượt qua. CareerViet cấm `/vi/jobs/*` nên nhóm không crawl trang này. TopCV chặn bằng Cloudflare (kiểm tra ngày 20/12) nên cũng không crawl. LinkedIn cấm mọi bot không được cho phép trong robots.txt và điều khoản sử dụng nên không crawl.
+- **Khi crawl:** tuân thủ robots.txt, nghỉ ít nhất 3 giây giữa các request. Nếu gặp 403 hoặc Cloudflare thì dừng, không tìm cách vượt qua. CareerViet cấm `/vi/jobs/*` nên nhóm không crawl trang này. TopCV chặn bằng Cloudflare và ITviec trả 403 (kiểm tra ngày 20/12) nên cũng không crawl. LinkedIn cấm mọi bot không được cho phép trong robots.txt và điều khoản sử dụng nên không crawl.
 
 ## Nguồn dữ liệu và giấy phép
 
