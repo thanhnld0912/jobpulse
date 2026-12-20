@@ -11,6 +11,10 @@
 48.87653,
 2.3252374
 ],
+"APAC": [
+1.9337258,
+32.5018028
+],
 "Aachen": [
 50.776351,
 6.083862
@@ -23,9 +27,25 @@
 47.3927146,
 8.0444448
 ],
+"Afghanistan": [
+33.7680065,
+66.2385139
+],
 "Aichach, Bayern, Deutschland": [
 48.4591478,
 11.1309953
+],
+"Albania": [
+41.1793482,
+19.8824191
+],
+"Algeria": [
+36.7729333,
+3.0588445
+],
+"All France": [
+47.5844676,
+1.3041386
 ],
 "All France (remote)": null,
 "Almere, Flevoland, Nederland": [
@@ -61,6 +81,7 @@
 52.4052674,
 4.9462925
 ],
+"Amsterdam, Berlin, Munich, Eindhoven, Ghent On-site/hybrid": null,
 "Amsterdam, Netherlands": [
 52.3730796,
 4.8924534
@@ -73,6 +94,10 @@
 52.3730796,
 4.8924534
 ],
+"Amsterdam, North Holland": [
+52.3730796,
+4.8924534
+],
 "Amsterdam, North Holland, Netherlands": [
 52.3730796,
 4.8924534
@@ -81,11 +106,47 @@
 10.3188672,
 105.0432488
 ],
+"Andorra": [
+42.5407167,
+1.5732033
+],
+"Angola": [
+-11.8775768,
+17.5691241
+],
+"Anguilla": [
+18.1954947,
+-63.0750234
+],
 "Annecy, France": [
 45.8992348,
 6.1288847
 ],
+"Antarctica": [
+-72.8438691,
+0.0
+],
+"Antigua and Barbuda": [
+17.2234721,
+-61.9554608
+],
 "Anywhere in France": null,
+"Arboga, Västmanlands län, Sverige": [
+59.394187,
+15.8396643
+],
+"Argentina": [
+-34.9964963,
+-64.9672817
+],
+"Argentina,  Brazil": [
+-28.6680373,
+-49.3383467
+],
+"Armenia": [
+40.7696272,
+44.6736646
+],
 "Arnhem, Gelderland, Nederland": [
 51.984257,
 5.9108573
@@ -94,9 +155,39 @@
 51.423047,
 8.0448507
 ],
+"Aruba": [
+12.5013629,
+-69.9618475
+],
+"Asia": [
+51.2086975,
+89.2343748
+],
+"Athens, Greece / REMOTE": null,
+"Atlanta, GA": [
+33.7544657,
+-84.3898151
+],
 "Augsburg": [
 48.3690341,
 10.8979522
+],
+"Austin, TX": [
+30.2649261,
+-97.7474086
+],
+"Austin, TX or Oakland, CA": null,
+"Australia": [
+-24.7761086,
+134.755
+],
+"Austria": [
+47.59397,
+14.12456
+],
+"Azerbaijan": [
+40.3936294,
+47.7872508
 ],
 "Bad Oeynhausen": [
 52.2014399,
@@ -105,6 +196,22 @@
 "Baden, Aargau, Schweiz": [
 47.4736827,
 8.3086822
+],
+"Bahamas": [
+24.7736546,
+-78.0000547
+],
+"Bahrain": [
+26.1551249,
+50.5344606
+],
+"Bangladesh": [
+24.4769288,
+90.2934413
+],
+"Barbados": [
+13.1500331,
+-59.5250305
 ],
 "Barbing": [
 49.0029435,
@@ -122,13 +229,33 @@
 47.5581077,
 7.5878261
 ],
+"Belarus": [
+52.901103,
+23.9232349
+],
 "Belfast, Northern Ireland": [
 54.596391,
 -5.9301829
 ],
+"Belgium": [
+50.6402809,
+4.6667145
+],
+"Belize": [
+17.1204943,
+-88.6859028
+],
 "Benelux": [
 49.8539775,
 6.3169063
+],
+"Benin": [
+9.5293472,
+2.2584408
+],
+"Berkeley, CA": [
+37.8708393,
+-122.272863
 ],
 "Berlin": [
 52.5173885,
@@ -141,6 +268,10 @@
 "Berlin Office": [
 52.5560439,
 13.4676776
+],
+"Berlin, Barcelona": [
+52.5565569,
+13.3416822
 ],
 "Berlin, Berlin": [
 52.503379,
@@ -165,6 +296,10 @@
 "Berlin/Remote": [
 43.4130314,
 -80.518738
+],
+"Bermuda": [
+32.3040273,
+-64.7563086
 ],
 "Bern": [
 46.9484742,
@@ -195,10 +330,19 @@
 51.4818111,
 7.2196635
 ],
+"Boden, Norrbottens län, Sverige": [
+65.8275004,
+21.6964105
+],
 "Boekel, Noord-Brabant, Nederland": [
 51.6059273,
 5.6991123
 ],
+"Bolivia": [
+-17.0568696,
+-64.9912286
+],
+"Bonaire, Sint Eustatius and Saba": null,
 "Bonn": [
 50.7352621,
 7.1024635
@@ -211,6 +355,31 @@
 44.841225,
 -0.5800364
 ],
+"Borlänge, Dalarnas län, Sverige": [
+60.4856426,
+15.4234561
+],
+"Borås, Västra Götalands län, Sverige": [
+57.7210839,
+12.9407407
+],
+"Bosnia and Herzegovina": [
+44.3053476,
+17.5961467
+],
+"Boston, MA Onsite": null,
+"Botkyrka, Stockholms län, Sverige": [
+59.2034494,
+17.8545982
+],
+"Botswana": [
+-23.1681782,
+24.5928742
+],
+"Bouvet Island": [
+-54.4215,
+3.3574416
+],
 "Bracknell, Bracknell Forest, United Kingdom": [
 51.41657,
 -0.749388
@@ -218,6 +387,10 @@
 "Braunschweig": [
 52.2646577,
 10.5236066
+],
+"Brazil": [
+-10.3333333,
+-53.2
 ],
 "Bremen": [
 53.0758196,
@@ -243,6 +416,18 @@
 50.8467372,
 4.352493
 ],
+"Bulgaria": [
+42.6073975,
+25.4856617
+],
+"Burkina Faso": [
+12.0753083,
+-1.6880314
+],
+"Burundi": [
+-3.426449,
+29.9324519
+],
 "Bình Dương, Việt Nam": [
 11.1826156,
 106.6738179
@@ -260,6 +445,10 @@
 47.2971979,
 -1.4921233
 ],
+"Cabo Verde": [
+16.0000552,
+-24.0083947
+],
 "Cambridge": [
 52.1975846,
 0.1391537
@@ -267,6 +456,23 @@
 "Cambridge, Cambridgeshire, Vereinigtes Königreich": [
 52.1975846,
 0.1391537
+],
+"Cameroon": [
+4.6125522,
+13.1535811
+],
+"Canada": [
+61.0666922,
+-107.991707
+],
+"Canada Only": [
+49.2766458,
+-123.1421577
+],
+"Canada,  Mexico,  USA": null,
+"Canada,  USA": [
+37.6056575,
+-82.3243095
 ],
 "Capelle aan den IJssel, Zuid-Holland, Nederland": [
 51.9358538,
@@ -280,9 +486,29 @@
 51.5174701,
 -3.2450524
 ],
+"Cayman Islands": [
+19.7031822,
+-79.9174627
+],
+"Central African Republic": [
+7.0323598,
+19.9981227
+],
+"Chad": [
+15.6134137,
+19.0156172
+],
 "Chemnitz, Sachsen": [
 50.8323531,
 12.918914
+],
+"Chile": [
+-31.7613365,
+-71.3187697
+],
+"China": [
+34.5412252,
+108.9237067
 ],
 "Clermont Ferrand, Auvergne-Rhône-Alpes, France": [
 45.7774551,
@@ -296,21 +522,115 @@
 50.938361,
 6.959974
 ],
+"Colombia": [
+4.099917,
+-72.9088133
+],
+"Comoros": [
+-12.2045176,
+44.2832964
+],
+"Compiègne, Hauts-de-France, France": [
+49.4179497,
+2.8263171
+],
+"Congo": [
+-2.9814344,
+23.8222636
+],
+"Congo, The Democratic Republic of the": null,
+"Contract": [
+7.4627703,
+125.2897757
+],
+"Cook Islands": [
+-19.9969715,
+-157.7858714
+],
 "Coquelles, Hauts-de-France, France": [
 50.9363698,
 1.8000938
+],
+"Costa Rica": [
+10.2735633,
+-84.0739102
 ],
 "Coventry": [
 52.4081812,
 -1.510477
 ],
+"Croatia": [
+45.3658443,
+15.6575209
+],
+"Cuba": [
+23.0131338,
+-80.8328748
+],
+"Curaçao": [
+12.1176488,
+-68.9309263
+],
+"Cyprus": [
+34.9823018,
+33.1451285
+],
+"Czechia": [
+49.7439047,
+15.3381061
+],
+"Côte d'Ivoire": [
+7.9897371,
+-5.5679458
+],
 "Cần Thơ, Việt Nam": [
 10.0362046,
 105.7872656
 ],
+"D01 Marina, Raffles Place, People's Park, Cecil, Singapore": null,
+"D02 Anson, Tanjong Pagar, Singapore": [
+1.2749966,
+103.8458264
+],
+"D03 Queenstown, Bukit Merah, Tiong Bahru, Singapore": null,
+"D04 Harbourfront, Sentosa Island, Telok Blangah, Singapore": null,
+"D05 Pasir Panjang, Hong Leong Garden, Clementi New Town, Singapore": null,
+"D06 Beach Road, High Street, Singapore": null,
+"D07 Middle Road, Golden Mile, Singapore": null,
+"D08 Little India, Singapore": [
+1.3080457,
+103.8517708
+],
+"D09 Cairnhill, Orchard, River Valley, Singapore": null,
+"D11 Watten Estate, Thomson, Novena, Singapore": null,
+"D12 Toa Payoh, Balestier, Serangoon, Singapore": null,
+"D13 Macpherson, Braddell, Singapore": null,
+"D14 Geylang, Eunos, Singapore": [
+1.3169408,
+103.8983507
+],
+"D15 Joo Chiat, Katong, Amber Road, Singapore": null,
+"D16 Bedok, Eastwood, Kew Drive, Upper East Coast, Singapore": null,
+"D18 Pasir Ris, Tampines, Singapore": [
+1.3670856,
+103.9463501
+],
+"D19 Hougang, Sengkang, Serangoon Garden, Punggol, Singapore": null,
+"D20 Ang Mo Kio, Bishan, Singapore": [
+1.3642123,
+103.8437544
+],
+"D22 Jurong, Jurong Island, Tuas, Singapore": null,
+"D23 Hillview, Bukit Panjang, Dairy Farm, Choa Chu Kang, Singapore": null,
+"D25 Kranji, Woodgrove, Woodlands, Singapore": null,
 "DUNKERQUE, Hauts-de-France, France": [
 51.0347708,
 2.3772525
+],
+"DUTCH REQUIRED": null,
+"Danderyd, Stockholms län, Sverige": [
+59.4043647,
+18.0358505
 ],
 "Daresbury": [
 53.3401912,
@@ -336,6 +656,10 @@
 52.0799838,
 4.3113461
 ],
+"Denmark": [
+55.670249,
+10.3333283
+],
 "Deutschland | Bremen": [
 53.0758196,
 8.8071646
@@ -355,6 +679,18 @@
 "Dijon": [
 47.3215806,
 5.0414701
+],
+"Djibouti": [
+11.8145966,
+42.8453061
+],
+"Dominica": [
+15.4113138,
+-61.3653618
+],
+"Dominican Republic": [
+19.0974031,
+-70.3028026
 ],
 "Dortmund": [
 51.5142273,
@@ -392,6 +728,14 @@
 51.2254018,
 6.7763137
 ],
+"EMEA": [
+-2.3917722,
+121.5230074
+],
+"Ecuador": [
+-1.3397668,
+-79.3666965
+],
 "Edinburgh": [
 55.9533456,
 -3.1883749
@@ -401,6 +745,10 @@
 55.9533456,
 -3.1883749
 ],
+"Egypt": [
+26.2540493,
+29.2675469
+],
 "Eindhoven, Noord-Brabant, Nederland": [
 51.4392648,
 5.478633
@@ -409,10 +757,15 @@
 51.4392648,
 5.478633
 ],
+"El Salvador": [
+13.8000382,
+-88.9140683
+],
 "England": [
 52.5310214,
 -1.2649062
 ],
+"English fluency required": null,
 "Enschede, Overijssel, Nederland": [
 52.2233633,
 6.8705957
@@ -421,18 +774,76 @@
 52.3270371,
 5.9631945
 ],
+"Equatorial Guinea": [
+1.613172,
+10.5170357
+],
+"Equity": [
+39.5589622,
+-81.5756818
+],
 "Erfurt": [
 50.9777974,
 11.0287364
 ],
+"Eritrea": [
+15.9500319,
+37.9999668
+],
+"Eskilstuna, Södermanlands län, Sverige": [
+59.3717379,
+16.5051474
+],
+"Espoo, Finland / Berlin, Germany": null,
 "Essen": [
 51.4582235,
 7.0158171
+],
+"Estonia": [
+58.7523778,
+25.3319078
+],
+"Eswatini": [
+-26.5624806,
+31.3991317
+],
+"Ethiopia": [
+10.2116702,
+38.6521203
+],
+"Europe": [
+51.0,
+10.0
+],
+"Falkland Islands": [
+-51.9492937,
+-59.5383657
+],
+"Falun, Dalarnas län, Sverige": [
+60.6070068,
+15.6323059
+],
+"Faroe Islands": [
+62.1988704,
+-6.8178451
+],
+"Finland": [
+63.2467777,
+25.9209164
+],
+"Finspång, Östergötlands län, Sverige": [
+58.8,
+15.833333
+],
+"Fort Lauderdale, FL": [
+26.1223084,
+-80.1433786
 ],
 "France": [
 46.603354,
 1.8883335
 ],
+"France,  Germany,  Greece,  Romania,  Spain": null,
 "Frankfurt": [
 50.1106444,
 8.6820917
@@ -445,6 +856,47 @@
 50.1106444,
 8.6820917
 ],
+"Freiburg": [
+47.9960901,
+7.8494005
+],
+"French Guiana": [
+4.0480322,
+-53.0107318
+],
+"French Southern Territories": [
+-49.237442,
+69.622759
+],
+"Full Time": [
+38.1132979,
+15.6498196
+],
+"Full time": [
+38.1132979,
+15.6498196
+],
+"Full-Time": [
+38.1132979,
+15.6498196
+],
+"Full-time": [
+38.1132979,
+15.6498196
+],
+"Full-time –": [
+38.1132979,
+15.6498196
+],
+"Full-time/Contract": null,
+"Gabon": [
+-0.8999695,
+11.6899699
+],
+"Gambia": [
+13.470062,
+-15.4900464
+],
 "Garching": [
 48.2513878,
 11.6509662
@@ -456,6 +908,10 @@
 "Genève, Genève, Switzerland": [
 46.2017559,
 6.1466014
+],
+"Georgia": [
+32.3293809,
+-83.1137366
 ],
 "Germany": [
 51.1638175,
@@ -473,6 +929,14 @@
 49.2186885,
 7.1109673
 ],
+"Ghana": [
+8.0300284,
+-1.0800271
+],
+"Gibraltar": [
+36.1285933,
+-5.3474761
+],
 "Gilching, Bayern, Germany": [
 48.1140289,
 11.2921549
@@ -485,14 +949,75 @@
 49.1640231,
 8.4930463
 ],
+"Grand-Rosière, Belgium": [
+50.6287156,
+4.8719021
+],
+"Greece": [
+38.9953683,
+21.9877132
+],
+"Greenland": [
+77.6192349,
+-42.8125967
+],
+"Grenada": [
+12.1360374,
+-61.6904045
+],
 "Gräfelfing/Munich": [
 48.1212042,
 11.4299784
 ],
+"Guadeloupe": [
+16.2528827,
+-61.5686855
+],
+"Guatemala": [
+15.5855545,
+-90.345759
+],
+"Guernsey": [
+49.4622913,
+-2.5812023
+],
+"Guinea": [
+10.7226226,
+-10.7083587
+],
+"Guinea-Bissau": [
+11.815215,
+-15.2351044
+],
+"Guyana": [
+4.8417097,
+-58.6416891
+],
+"Gällivare, Norrbottens län, Sverige": [
+67.3,
+20.25
+],
+"Gävle, Gävleborgs län, Sverige": [
+60.6750132,
+17.1467019
+],
+"Göteborg, Västra Götalands län, Sverige": [
+57.7072326,
+11.9670171
+],
 "HQ Berlin - Bergmannstr 214|Bergmannstr": null,
+"HYBRID or REMOTE": null,
 "Haarlem": [
 52.3885317,
 4.6388048
+],
+"Haiti": [
+19.1399952,
+-72.3570972
+],
+"Halmstad, Hallands län, Sverige": [
+56.6739826,
+12.8574827
 ],
 "Hamburg": [
 53.5501721,
@@ -510,6 +1035,10 @@
 "Hanau": [
 50.132881,
 8.9169797
+],
+"Haninge, Stockholms län, Sverige": [
+59.049722,
+18.266667
 ],
 "Hannover": [
 52.3744779,
@@ -531,6 +1060,10 @@
 53.4671946,
 -2.6618064
 ],
+"Heard Island and McDonald Islands": [
+-53.0166353,
+72.955751
+],
 "Heidelberg": [
 49.4093582,
 8.694724
@@ -538,6 +1071,10 @@
 "Heidelberg, Baden-Württemberg, Deutschland": [
 49.4093582,
 8.694724
+],
+"Helsingborg, Skåne län, Sverige": [
+56.0442098,
+12.703706
 ],
 "Hengelo, Overijssel, Nederland": [
 52.2658726,
@@ -555,9 +1092,18 @@
 52.231587,
 5.1734935
 ],
+"Hiring GMT-8 to GMT+2": null,
 "Hofheim": [
 50.0866316,
 8.4470525
+],
+"Holy See": [
+30.0340988,
+-95.8116687
+],
+"Home Office": [
+51.4960092,
+-0.1298318
 ],
 "Home Office (United Kingdom)": [
 51.4960092,
@@ -567,6 +1113,14 @@
 47.4137417,
 8.5605328
 ],
+"Honduras": [
+15.2572432,
+-86.0755145
+],
+"Hong Kong": [
+22.3492361,
+114.1857778
+],
 "Hoogeveen, Drenthe, Nederland": [
 52.7264258,
 6.4930815
@@ -574,6 +1128,18 @@
 "Hub - Berlin": [
 52.5246138,
 13.5347356
+],
+"Huddinge, Stockholms län, Sverige": [
+59.216667,
+18.0
+],
+"Hudiksvall, Gävleborgs län, Sverige": [
+61.7281607,
+17.105575
+],
+"Hungary": [
+47.1817585,
+19.5060937
 ],
 "Hybrid London": [
 51.5089568,
@@ -586,6 +1152,10 @@
 "Hà Nội, Việt Nam": [
 21.0283334,
 105.854041
+],
+"Hässleholm, Skåne län, Sverige": [
+56.157986,
+13.7653328
 ],
 "Höchberg": [
 49.7818258,
@@ -607,22 +1177,111 @@
 10.7737261,
 106.7166008
 ],
+"Iceland": [
+64.9841821,
+-18.1059013
+],
+"India": [
+22.3511148,
+78.6677428
+],
+"Indonesia": [
+-2.4833826,
+117.8902853
+],
+"Iran": [
+32.6475314,
+54.5643516
+],
+"Iraq": [
+33.0955793,
+44.1749775
+],
+"Ireland": [
+52.865196,
+-7.9794599
+],
+"Islandwide, Singapore": null,
+"Isle of Man": [
+54.1936805,
+-4.5591148
+],
 "Ismaning": [
 48.2242434,
 11.6715263
 ],
+"Israel": [
+30.8124247,
+34.8594762
+],
 "Issy-les-Moulineaux, Île-de-France, France": [
 48.825072,
 2.2733759
+],
+"Italy": [
+42.6384261,
+12.674297
+],
+"Jamaica": [
+18.1850507,
+-77.3947693
+],
+"Japan": [
+36.5748441,
+139.2394179
+],
+"Jersey": [
+39.0848464,
+-90.3303344
+],
+"Jordan": [
+31.1667049,
+36.941628
+],
+"Järfälla, Stockholms län, Sverige": [
+59.4204736,
+17.8285472
+],
+"Jönköping, Jönköpings län, Sverige": [
+57.7825634,
+14.165719
+],
+"Kalmar, Kalmar län, Sverige": [
+56.6628826,
+16.3662382
+],
+"Karlskoga, Örebro län, Sverige": [
+59.3291667,
+14.5176911
+],
+"Karlskrona, Blekinge län, Sverige": [
+56.1621073,
+15.5866422
 ],
 "Karlsruhe": [
 49.0068705,
 8.4034195
 ],
 "Karlsruhe, Baden-Württemberg, München, Bavaria": null,
+"Karlstad, Värmlands län, Sverige": [
+59.3809146,
+13.5027631
+],
 "Kassel": [
 51.3157833,
 9.4978479
+],
+"Katrineholm, Södermanlands län, Sverige": [
+58.9959119,
+16.2062225
+],
+"Kazakhstan": [
+48.1012954,
+66.7780818
+],
+"Kenya": [
+0.2793165,
+37.5164935
 ],
 "Kiel": [
 54.3227085,
@@ -636,9 +1295,25 @@
 47.659216,
 9.1750718
 ],
+"Kosovo": [
+42.5869578,
+20.9021231
+],
 "Krefeld": [
 51.3331205,
 6.5623343
+],
+"Kungsbacka, Hallands län, Sverige": [
+57.4888563,
+12.0787529
+],
+"Kuwait": [
+29.2733964,
+47.4979476
+],
+"Kyrgyzstan": [
+42.2555129,
+70.9719152
 ],
 "Köln, Nordrhein-Westfalen": [
 50.938361,
@@ -656,6 +1331,10 @@
 51.2228735,
 6.8326501
 ],
+"LATAM": [
+-22.914625,
+-43.1656467
+],
 "LONDON, Greater London": [
 51.5156177,
 -0.0919983
@@ -668,17 +1347,37 @@
 49.1982825,
 8.1123441
 ],
+"Latin America": [
+33.9709393,
+-117.3198639
+],
+"Latvia": [
+56.8406494,
+24.7537645
+],
 "Lausanne": [
 46.5218269,
 6.6327025
+],
+"Lebanon": [
+33.8750629,
+35.843409
 ],
 "Leeds": [
 53.7974185,
 -1.5437941
 ],
+"Leinfelden-Echterdingen, Baden-Württemberg, Deutschland": [
+48.6901796,
+9.1525725
+],
 "Leipzig": [
 51.3406321,
 12.3747329
+],
+"Lesotho": [
+-29.6039267,
+28.3350193
 ],
 "Leverkusen": [
 51.0324743,
@@ -687,6 +1386,18 @@
 "Leverkusen, Nordrhein-Westfalen, Deutschland": [
 51.0324743,
 6.9881194
+],
+"Liberia": [
+5.7499721,
+-9.3658524
+],
+"Libya": [
+26.8234472,
+18.1236723
+],
+"Liechtenstein": [
+47.1416307,
+9.5531527
 ],
 "Lille": [
 50.6365654,
@@ -704,6 +1415,14 @@
 "Lindlar": [
 51.0186197,
 7.3779933
+],
+"Linköping, Östergötlands län, Sverige": [
+58.4098135,
+15.6245252
+],
+"Lithuania": [
+55.3500003,
+23.7499997
 ],
 "London": [
 51.5074456,
@@ -754,6 +1473,14 @@
 10.7520193,
 106.9804189
 ],
+"Los Angeles Only": [
+34.6808235,
+-118.154832
+],
+"Los Angeles, CA": [
+34.0536923,
+-118.2427676
+],
 "Lucerne": [
 47.052144,
 8.3058123
@@ -761,6 +1488,18 @@
 "Ludwigshafen": [
 49.4704113,
 8.4381568
+],
+"Luleå, Norrbottens län, Sverige": [
+65.5831187,
+22.1459535
+],
+"Lund, Skåne län, Sverige": [
+55.7029296,
+13.1929449
+],
+"Luxembourg": [
+49.8158683,
+6.1296751
 ],
 "Luzern, Luzern, Switzerland": [
 47.052144,
@@ -786,6 +1525,10 @@
 11.6614957,
 108.1335279
 ],
+"Madagascar": [
+-18.9249604,
+46.4416422
+],
 "Magdeburg": [
 52.1314783,
 11.6400789
@@ -797,6 +1540,26 @@
 "Mainz": [
 49.9995205,
 8.2736253
+],
+"Malawi": [
+-13.2687204,
+33.9301963
+],
+"Malaysia": [
+4.5693754,
+102.2656823
+],
+"Mali": [
+16.3700359,
+-2.2900239
+],
+"Malmö, Skåne län, Sverige": [
+55.6052931,
+13.0001566
+],
+"Malta": [
+35.9311442,
+14.3951627
 ],
 "Manchester": [
 53.4424618,
@@ -814,6 +1577,22 @@
 43.2963986,
 5.3777888
 ],
+"Martinique": [
+14.6113732,
+-60.9620777
+],
+"Mauritania": [
+20.2540382,
+-9.2399263
+],
+"Mauritius": [
+-20.2759451,
+57.5703566
+],
+"Mayotte": [
+-12.823048,
+45.1520755
+],
 "Memmingen": [
 47.9816221,
 10.168735
@@ -821,6 +1600,10 @@
 "Meppel, Drenthe, Nederland": [
 52.7205096,
 6.1785711
+],
+"Mexico": [
+23.6585116,
+-102.0077097
 ],
 "Migräne- und Kopfschmerzklinik Königstein": [
 50.1865439,
@@ -830,9 +1613,37 @@
 45.5088351,
 -73.5765046
 ],
+"Mjölby, Östergötlands län, Sverige": [
+58.316667,
+15.133333
+],
 "Molbergen": [
 52.8586593,
 7.9219863
+],
+"Moldova": [
+47.2879608,
+28.5670941
+],
+"Monaco": [
+43.7323492,
+7.4276832
+],
+"Montenegro": [
+42.7755624,
+19.2022423
+],
+"Montserrat": [
+16.7417041,
+-62.1916844
+],
+"Morocco": [
+31.1728205,
+-7.3362482
+],
+"Mozambique": [
+-19.302233,
+34.9144977
 ],
 "Munich": [
 48.1371079,
@@ -862,6 +1673,10 @@
 48.1371079,
 11.5753822
 ],
+"Mölndal, Västra Götalands län, Sverige": [
+57.6564918,
+12.0153085
+],
 "Mülheim": [
 51.4272925,
 6.8829192
@@ -886,6 +1701,20 @@
 51.9625101,
 7.6251879
 ],
+"NY, SF, London & Toronto": null,
+"NYC": [
+40.7127281,
+-74.0060152
+],
+"NYC / SF": [
+40.7730743,
+-73.9288633
+],
+"NYC or REMOTE": null,
+"Namibia": [
+-23.2335499,
+17.3231107
+],
 "Nanterre": [
 48.8924273,
 2.2071267
@@ -906,6 +1735,10 @@
 52.2498783,
 5.5416179
 ],
+"Netherlands,  UK": [
+51.235628,
+-0.4884985
+],
 "Neustadt am Rübenberge": [
 52.5045772,
 9.4616921
@@ -914,9 +1747,37 @@
 48.2405753,
 12.686742
 ],
+"New York": [
+40.7127281,
+-74.0060152
+],
+"New York City": [
+40.7127281,
+-74.0060152
+],
+"New York, NY": [
+40.7127281,
+-74.0060152
+],
+"New Zealand": [
+-41.5000831,
+172.8344077
+],
+"Nicaragua": [
+12.3506436,
+-85.7841006
+],
 "Nidderau": [
 50.2290263,
 8.8762327
+],
+"Niger": [
+17.7356214,
+9.3238432
+],
+"Nigeria": [
+9.6000359,
+7.9999721
 ],
 "Nijkerk, Gelderland, Nederland": [
 52.2148536,
@@ -926,6 +1787,7 @@
 52.3592015,
 6.4654075
 ],
+"No visa sponsorship": null,
 "Noordwijk": [
 52.6285576,
 1.2923954
@@ -937,6 +1799,18 @@
 "Norfolk": [
 52.666667,
 1.0
+],
+"Norrköping, Östergötlands län, Sverige": [
+58.5909124,
+16.1903511
+],
+"North Macedonia": [
+41.6171214,
+21.7168387
+],
+"Norway": [
+61.1529386,
+8.7876653
 ],
 "Nous HQ": [
 7.8830109,
@@ -950,14 +1824,29 @@
 49.453872,
 11.077298
 ],
+"Nyköping, Södermanlands län, Sverige": [
+58.7545409,
+17.0120656
+],
+"ONSITE+PART REMOTE": null,
 "Oberkochen, Baden-Württemberg, Deutschland": [
 48.7810194,
 10.1012913
+],
+"Oceania": [
+-12.7725835,
+173.7741688
 ],
 "Oldenburg": [
 53.1389753,
 8.2146017
 ],
+"Oman": [
+21.0000287,
+57.0036901
+],
+"On site, full-time": null,
+"On-site in Stockholm, Sweden": null,
 "Oosterhout, Noord-Brabant, Nederland": [
 51.6322376,
 4.8630424
@@ -978,9 +1867,25 @@
 48.0648406,
 11.6647814
 ],
+"Pakistan": [
+30.3308401,
+71.247499
+],
 "Palaiseau, Île-de-France, France": [
 48.7144587,
 2.2453842
+],
+"Palestine, State of": [
+42.2103293,
+-79.4630318
+],
+"Panama": [
+8.559559,
+-81.1308434
+],
+"Paraguay": [
+-23.3165935,
+-58.1693445
 ],
 "Paris": [
 48.8588897,
@@ -1019,9 +1924,25 @@
 48.1418976,
 11.787412
 ],
+"Part-time": [
+45.7618186,
+4.8583378
+],
+"Peninsula": [
+41.241167,
+-81.552618
+],
+"Peru": [
+-6.8699697,
+-75.0458515
+],
 "Pfaffenhofen an der Ilm": [
 48.5296743,
 11.5084954
+],
+"Philippines": [
+12.7503486,
+122.7312101
 ],
 "Phú Thọ, Việt Nam": [
 21.3007538,
@@ -1035,10 +1956,33 @@
 50.4669267,
 -4.0835464
 ],
+"Poland": [
+52.215933,
+19.134422
+],
+"Portugal": [
+39.6621648,
+-8.1353519
+],
+"PostHog makes your product self-driving.": null,
 "Potsdam": [
 52.4009309,
 13.0591397
 ],
+"Puerto Rico": [
+18.2247706,
+-66.4858295
+],
+"Python, TensorFlow, PyTorch, GCP, AWS, Azure": null,
+"QEMU": null,
+"Qatar": [
+25.3336984,
+51.2295295
+],
+"REMOTE or HYBRID": null,
+"REMOTE or ONSITE": null,
+"REMOTE worldwide": null,
+"REMOTE, ALMOST ANYWHERE": null,
 "Rangsdorf": [
 52.2914292,
 13.418888
@@ -1079,6 +2023,11 @@
 51.8311002,
 7.0441764
 ],
+"Relocation": [
+7.1457154,
+125.6510546
+],
+"Remote + Quarterly Meet-ups": null,
 "Remote - USA": [
 43.0059455,
 -123.8925908
@@ -1092,7 +2041,13 @@
 55.8754971,
 -2.9525105
 ],
+"Remote and On-Site in Bremen, Germany": null,
 "Remote job": null,
+"Remote, NYC": null,
+"Remote, US only": [
+36.9904083,
+-122.0535901
+],
 "Rhenen, Utrecht, Nederland": [
 51.9808321,
 5.5558165
@@ -1104,6 +2059,10 @@
 "Rodgau": [
 50.0176771,
 8.8853392
+],
+"Romania": [
+45.9852129,
+24.6859225
 ],
 "Rosenheim": [
 47.8557873,
@@ -1129,9 +2088,54 @@
 51.9244424,
 4.47775
 ],
+"Russian Federation": [
+64.6863136,
+97.7453061
+],
+"Rwanda": [
+-2.0002051,
+30.0003963
+],
+"Réunion": [
+-21.1309332,
+55.5265771
+],
 "SAINT ETIENNE, Auvergne-Rhône-Alpes, France": [
 45.4401467,
 4.3873058
+],
+"SF Bay": [
+37.8047874,
+-122.4202107
+],
+"SF Bay Area": [
+37.7884969,
+-122.3558473
+],
+"Saint Barthélemy": [
+17.8967693,
+-62.825598
+],
+"Saint Helena, Ascension and Tristan da Cunha": null,
+"Saint Kitts and Nevis": [
+17.250512,
+-62.6725973
+],
+"Saint Lucia": [
+13.8250489,
+-60.975036
+],
+"Saint Martin": [
+18.0814066,
+-63.0467131
+],
+"Saint Pierre and Miquelon": [
+46.8374544,
+-56.2120555
+],
+"Saint Vincent and the Grenadines": [
+12.90447,
+-61.2765569
 ],
 "Saint-Denis": [
 48.9383732,
@@ -1141,6 +2145,32 @@
 45.4401467,
 4.3873058
 ],
+"San Francisco": [
+37.7879363,
+-122.4075201
+],
+"San Francisco HYBRID or REMOTE": null,
+"San Francisco, CA": [
+37.7879363,
+-122.4075201
+],
+"San Francisco, CA & New York City, NY": null,
+"San Marino": [
+43.9458623,
+12.458306
+],
+"Sandviken, Gävleborgs län, Sverige": [
+60.6218652,
+16.7759991
+],
+"Sao Tome and Principe": [
+0.9713095,
+7.02255
+],
+"Saudi Arabia": [
+25.6242618,
+42.3528328
+],
 "Schiphol-Rijk": [
 52.2784339,
 4.7525241
@@ -1148,6 +2178,34 @@
 "Schwäbisch Gmünd": [
 48.7999036,
 9.7977584
+],
+"Schönefeld": [
+52.388552,
+13.5048276
+],
+"Seattle, WA": [
+47.6038321,
+-122.330062
+],
+"Seed": [
+51.2744031,
+0.7863327
+],
+"Senegal": [
+14.4750607,
+-14.4529612
+],
+"Serbia": [
+44.1534121,
+20.55144
+],
+"Series A": [
+44.7905386,
+2.3003107
+],
+"Seychelles": [
+-4.6574977,
+55.4540146
 ],
 "Shrewsbury": [
 52.707755,
@@ -1157,9 +2215,73 @@
 50.7928332,
 7.2070774
 ],
+"Sierra Leone": [
+8.6400349,
+-11.8400269
+],
+"Singapore": [
+1.357107,
+103.8194992
+],
+"Sint Maarten": [
+18.0423736,
+-63.0549948
+],
+"Skellefteå, Västerbottens län, Sverige": [
+64.7520185,
+20.959339
+],
+"Skövde, Västra Götalands län, Sverige": [
+58.3896329,
+13.8456344
+],
+"Slovakia": [
+48.7411522,
+19.4528646
+],
+"Slovenia": [
+46.1199444,
+14.8153333
+],
+"Sollentuna, Stockholms län, Sverige": [
+59.4293164,
+17.9500556
+],
+"Solna, Stockholms län, Sverige": [
+59.366667,
+18.016667
+],
 "Solothurn": [
 47.31874,
 7.6698284
+],
+"Somalia": [
+8.3676771,
+49.083416
+],
+"South Africa": [
+-28.8166236,
+24.991639
+],
+"South Georgia and the South Sandwich Islands": [
+-54.8432857,
+-35.8090698
+],
+"South Korea": [
+36.638392,
+127.6961188
+],
+"South Sudan": [
+7.8699431,
+29.6667897
+],
+"Spain": [
+39.3260685,
+-4.8379791
+],
+"Sri Lanka": [
+7.5554942,
+80.7137847
 ],
 "St. Gallen": [
 47.425618,
@@ -1172,6 +2294,14 @@
 "Staphorst, Overijssel, Nederland": [
 52.6366828,
 6.2080352
+],
+"Stockholm, Stockholms län, Sverige": [
+59.3251172,
+18.0710935
+],
+"Stockholm, Sweden": [
+59.3251172,
+18.0710935
 ],
 "Strasbourg": [
 48.584614,
@@ -1194,6 +2324,38 @@
 48.7264808,
 9.1206404
 ],
+"Sudan": [
+14.5844444,
+29.4917691
+],
+"Sundbyberg, Stockholms län, Sverige": [
+59.3628802,
+17.9681359
+],
+"Sundsvall, Västernorrlands län, Sverige": [
+62.3907552,
+17.3071024
+],
+"Suriname": [
+4.1413025,
+-56.0771187
+],
+"Svalbard and Jan Mayen": [
+78.7198519,
+20.3493328
+],
+"Sverige": [
+59.6749712,
+14.5208584
+],
+"Sweden": [
+59.6749712,
+14.5208584
+],
+"Sweden,  UK": [
+51.5189287,
+-0.1602537
+],
 "Switzerland": [
 46.7985624,
 8.2319736
@@ -1202,9 +2364,33 @@
 -33.8698439,
 151.2082848
 ],
+"Syrian Arab Republic": [
+34.6401861,
+39.0494106
+],
+"Södertälje, Stockholms län, Sverige": [
+59.1964289,
+17.6271663
+],
+"Taiwan": [
+23.9739374,
+120.9820179
+],
+"Tajikistan": [
+38.6281733,
+70.8156541
+],
+"Tanzania": [
+-6.5247123,
+35.7878438
+],
 "Tettnang, Baden-Württemberg, Deutschland": [
 47.6716558,
 9.5891158
+],
+"Thailand": [
+14.8971921,
+100.83273
 ],
 "The Hague - hybrid": null,
 "The Hague, Netherlands": [
@@ -1222,6 +2408,10 @@
 "Thái Nguyên, Việt Nam": [
 21.9610968,
 105.8440789
+],
+"Togo": [
+8.7800265,
+1.0199765
 ],
 "Toulouse": [
 43.6044638,
@@ -1243,13 +2433,37 @@
 49.7596208,
 6.6441878
 ],
+"Trinidad and Tobago": [
+10.7466905,
+-61.0840075
+],
 "Troisdorf": [
 50.8153071,
 7.1593271
 ],
+"Tunisia": [
+33.8439408,
+9.400138
+],
+"Turkey": [
+39.294076,
+35.2316631
+],
+"Turkmenistan": [
+39.3763807,
+59.3924609
+],
+"Turks and Caicos Islands": [
+21.721746,
+-71.5527809
+],
 "Tây Ninh, Việt Nam": [
 11.0800527,
 106.2610531
+],
+"Täby, Stockholms län, Sverige": [
+59.4670482,
+18.0658494
 ],
 "UK": [
 54.7023545,
@@ -1267,17 +2481,46 @@
 52.1975846,
 0.1391537
 ],
+"UK Only": [
+51.5632289,
+-1.79895
+],
 "UK | Remote": [
 55.8754971,
 -2.9525105
+],
+"UK,  USA": [
+38.0266291,
+-84.5047222
+],
+"US – Remote and Hybrid": null,
+"USA": [
+39.7837304,
+-100.445882
 ],
 "Uddingston": [
 55.8189907,
 -4.0821743
 ],
+"Uganda": [
+1.5333554,
+32.2166578
+],
+"Ukraine": [
+49.4871968,
+31.2718321
+],
 "Ulm": [
 48.3984968,
 9.9912458
+],
+"Umeå, Västerbottens län, Sverige": [
+63.8256568,
+20.2630745
+],
+"United Arab Emirates": [
+24.0002488,
+53.9994829
 ],
 "United Kingdom": [
 54.7023545,
@@ -1299,7 +2542,27 @@
 55.8754971,
 -2.9525105
 ],
+"United States": [
+39.7837304,
+-100.445882
+],
+"United States Minor Outlying Islands": [
+28.2360511,
+-177.3685632
+],
+"Uppsala, Uppsala län, Sverige": [
+59.8586126,
+17.6387436
+],
+"Uruguay": [
+-32.8755548,
+-56.0201525
+],
 "Utrecht": [
+52.0841923,
+5.0988034
+],
+"Utrecht, The Netherlands": [
 52.0841923,
 5.0988034
 ],
@@ -1311,10 +2574,21 @@
 52.0841923,
 5.0988034
 ],
+"Uzbekistan": [
+41.32373,
+63.9528098
+],
+"VISA": [
+-33.8644304,
+151.2022166
+],
+"VISA + relocation": null,
+"VISA possible": null,
 "Valbonne, Provence-Alpes-Côte d'Azur, France": [
 43.641141,
 7.0086255
 ],
+"Varies between REMOTE and ONSITE in Denver, CO, USA, details in each job desc": null,
 "Veenendaal": [
 52.0232042,
 5.5518002
@@ -1322,6 +2596,18 @@
 "Veenendaal, Utrecht, Nederland": [
 52.0232042,
 5.5518002
+],
+"Veghel, Noord-Brabant, Nederland": [
+51.6134544,
+5.5446938
+],
+"Venezuela": [
+8.0018709,
+-66.1109318
+],
+"Vietnam": [
+15.9266657,
+107.9650855
 ],
 "Villars-sur-Glâne, Fribourg": [
 46.791321,
@@ -1331,9 +2617,38 @@
 48.7921098,
 2.3633048
 ],
+"Virgin Islands, British": [
+18.4768029,
+-64.5708573
+],
+"Virgin Islands, U.S.": [
+17.789187,
+-64.7080574
+],
+"Visa": [
+-33.8644304,
+151.2022166
+],
+"Visa sponsorship": null,
 "Volketswil, Zürich, Schweiz": [
 47.3898617,
 8.690503
+],
+"Vänersborg, Västra Götalands län, Sverige": [
+58.3811988,
+12.3226877
+],
+"Västervik, Kalmar län, Sverige": [
+57.7594186,
+16.6385035
+],
+"Västerås, Västmanlands län, Sverige": [
+59.6110992,
+16.5463679
+],
+"Växjö, Kronobergs län, Sverige": [
+56.8787183,
+14.8094385
 ],
 "Vĩnh Phúc, Việt Nam": [
 21.3080002,
@@ -1348,6 +2663,10 @@
 9.2865471
 ],
 "Werken op afstand": null,
+"Western Sahara": [
+24.1797324,
+-13.7667848
+],
 "Winterthur": [
 47.4991723,
 8.7291498
@@ -1364,6 +2683,14 @@
 49.7780356,
 9.9434769
 ],
+"YC-funded": [
+13.7850934,
+103.3706487
+],
+"Yemen": [
+16.3471243,
+47.8915271
+],
 "Yverdon-les-Bains, Waadt, Schweiz": [
 46.7785711,
 6.6409158
@@ -1372,9 +2699,17 @@
 51.782164,
 5.1898267
 ],
+"Zambia": [
+-14.5189121,
+27.5589884
+],
 "Zeewolde, Flevoland, Nederland": [
 52.331111,
 5.5430312
+],
+"Zimbabwe": [
+-18.4554963,
+29.7468414
 ],
 "Zoetermeer, Zuid-Holland, Nederland": [
 52.0622892,
@@ -1420,9 +2755,31 @@
 47.3744489,
 8.5410422
 ],
+"bracehealth.com": null,
+"eventfirst.com": null,
 "marmande, Nouvelle-Aquitaine, France": [
 44.5007939,
 0.164274
+],
+"Åland Islands": [
+60.1515942,
+20.0880306
+],
+"Åmål, Västra Götalands län, Sverige": [
+58.983838,
+12.6126708
+],
+"Örebro, Örebro län, Sverige": [
+59.2747287,
+15.2151181
+],
+"Örnsköldsvik, Västernorrlands län, Sverige": [
+63.2888613,
+18.7160209
+],
+"Östersund, Jämtlands län, Sverige": [
+63.1793655,
+14.6357061
 ],
 "Đà Nẵng, Việt Nam": [
 16.068501,

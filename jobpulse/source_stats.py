@@ -7,14 +7,15 @@ nên web của D cũng gọi lại được mà không cần viết SQL.
 """
 import sqlite3
 from collections import Counter, defaultdict
+import re
 from itertools import combinations
 
 from jobpulse.contract import DB_PATH
 
 VN_REGIONS = ("Hà Nội", "TP.HCM", "Đà Nẵng", "Việt Nam khác")
-VN_SOURCES = ("vietnamworks", "itviec", "topcv", "saramin")
+VN_SOURCES = ("vietnamworks", "itviec", "topcv")   # Saramin là trang Hàn Quốc, không thêm ", Việt Nam"
 # Địa điểm không đặt lên bản đồ được
-NOT_A_PLACE = {"", "remote", "quốc tế", "worldwide", "anywhere", "hybrid", "onsite"}
+NOT_A_PLACE = {"", "remote", "quốc tế", "worldwide", "anywhere", "hybrid", "onsite", "global", "us only"}
 
 
 def connect(path=DB_PATH):
@@ -71,11 +72,13 @@ def places(con):
 
     Một tin ghi nhiều nơi ("Hà Nội; Hồ Chí Minh") được tính cho từng nơi.
     Tin ở nguồn Việt Nam được thêm ", Việt Nam" để tìm không nhầm sang nước khác.
+    Tin remote ("Remote - USA") được đặt ở nước mà công ty tuyển người.
     """
     counts = Counter()
     for source, location, n in con.execute("SELECT source, location_raw, COUNT(*) FROM jobs GROUP BY 1, 2"):
-        for part in (location or "").split(";"):
-            part = part.strip()
+        location = re.sub(r"^remote\s*-\s*", "", location or "", flags=re.I)
+        for part in location.split(";"):
+            part = re.sub(r"\s*\(.*?\)", "", part).strip()
             if part.lower() in NOT_A_PLACE:
                 continue
             query = f"{part}, Việt Nam" if source in VN_SOURCES and "việt nam" not in part.lower() else part

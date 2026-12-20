@@ -21,8 +21,8 @@ p{margin:0}
 .how{font-size:14px;color:var(--soft);margin-top:10px}
 nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:18px;font-weight:600}
 nav a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:2px;padding-block:6px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);margin-top:24px}
-.kpi{background:var(--bg);padding:14px 16px;border-top:6px solid var(--c)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px;margin-top:24px}
+.kpi{background:var(--bg);padding:14px 16px;border-top:6px solid var(--c);outline:2px solid var(--ink)}
 .kpi b{display:block;font:700 34px/1 "Inter Tight",sans-serif}
 .kpi span{display:block;color:var(--soft);font-size:14px;margin-top:4px}
 .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
@@ -76,7 +76,7 @@ pre{background:var(--bg);border:2px solid var(--ink);padding:12px 14px;overflow-
   <div class="head">
    <div><h2>Tin tập trung ở đâu</h2><p class="lead">Mỗi vòng tròn là một địa điểm, to theo số tin. Bấm vào để xem từng nguồn.</p></div>
    <div class="seg" role="group" aria-label="Vùng bản đồ">
-    <button id="z-vn" aria-pressed="true">Việt Nam</button><button id="z-eu" aria-pressed="false">Châu Âu</button><button id="z-all" aria-pressed="false">Tất cả</button>
+    <button id="z-vn" aria-pressed="true">Việt Nam</button><button id="z-eu" aria-pressed="false">Châu Âu</button><button id="z-us" aria-pressed="false">Mỹ</button><button id="z-asia" aria-pressed="false">Châu Á</button><button id="z-all" aria-pressed="false">Tất cả</button>
    </div>
   </div>
   <div id="map"></div>
@@ -160,8 +160,10 @@ if (typeof DATA === 'undefined') {
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n.toLocaleString('vi-VN');
-const NAMES = {arbeitnow:'Arbeitnow', remotive:'Remotive', vietnamworks:'VietnamWorks', itviec:'ITviec', saramin:'Saramin', topcv:'TopCV'};
-const COLORS = {arbeitnow:'#0b4f8a', vietnamworks:'#e8251a', itviec:'#e08a00', remotive:'#2a8c5a', saramin:'#7b3294', topcv:'#555'};
+const NAMES = {arbeitnow:'Arbeitnow', remotive:'Remotive', vietnamworks:'VietnamWorks', itviec:'ITviec', saramin:'Saramin', topcv:'TopCV',
+  remoteok:'Remote OK', jobicy:'Jobicy', himalayas:'Himalayas', jobtech:'JobTech (Thụy Điển)', mycareersfuture:'MyCareersFuture (Singapore)', hnhiring:'HN Who is hiring'};
+const COLORS = {arbeitnow:'#0b4f8a', vietnamworks:'#e8251a', itviec:'#e08a00', remotive:'#2a8c5a', saramin:'#7b3294', topcv:'#555',
+  remoteok:'#c2185b', jobicy:'#00838f', himalayas:'#5d4037', jobtech:'#3949ab', mycareersfuture:'#9e9d24', hnhiring:'#ff6600'};
 const name = s => NAMES[s] || s, color = s => COLORS[s] || '#555';
 const dmy = d => d.slice(8,10) + '/' + d.slice(5,7);
 const sources = DATA.summary.map(r => r.source);
@@ -177,7 +179,10 @@ document.getElementById('legend').innerHTML = sources.map(s => `<span style="--c
 
 // 1. Bản đồ
 const map = L.map('map', {scrollWheelZoom: false});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap contributors'}).addTo(map);
+// tile.openstreetmap.org chặn trang mở bằng file:// (không gửi Referer, trả ảnh 403), CARTO thì đòi API key.
+// Nền xám nhạt của Esri dùng được không cần key, chỉ cần ghi nguồn.
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  {maxZoom: 16, attribution: 'Nền bản đồ © Esri, HERE, Garmin, © OpenStreetMap contributors'}).addTo(map);
 const maxJobs = Math.max(1, ...DATA.map.map(p => p.jobs));
 DATA.map.forEach(p => {
   const main = Object.entries(p.sources).sort((a, b) => b[1] - a[1])[0][0];
@@ -187,10 +192,10 @@ DATA.map.forEach(p => {
       Object.entries(p.sources).map(([s, n]) => `${esc(name(s))}: ${fmt(n)}`).join('<br>'))
    .addTo(map);
 });
-const VIEWS = {'z-vn': [[8.3, 102.1], [23.4, 109.5]], 'z-eu': [[36, -10], [60, 25]]};
+const VIEWS = {'z-vn': [[8.3, 102.1], [23.4, 109.5]], 'z-eu': [[36, -10], [66, 30]], 'z-us': [[24, -125], [50, -66]], 'z-asia': [[-2, 95], [42, 140]]};
 const fitAll = () => DATA.map.length ? map.fitBounds(DATA.map.map(p => [p.lat, p.lon]), {padding: [20, 20]}) : map.setView([20, 60], 2);
-const zoom = id => { press(['z-vn', 'z-eu', 'z-all'], id); id === 'z-all' ? fitAll() : map.fitBounds(VIEWS[id]); };
-['z-vn', 'z-eu', 'z-all'].forEach(id => document.getElementById(id).addEventListener('click', () => zoom(id)));
+const zoom = id => { press(['z-vn', 'z-eu', 'z-us', 'z-asia', 'z-all'], id); id === 'z-all' ? fitAll() : map.fitBounds(VIEWS[id]); };
+['z-vn', 'z-eu', 'z-us', 'z-asia', 'z-all'].forEach(id => document.getElementById(id).addEventListener('click', () => zoom(id)));
 zoom('z-vn');
 document.getElementById('unmapped').textContent = DATA.unmapped
   ? `${fmt(DATA.unmapped)} lượt tin chưa có toạ độ (địa điểm hiếm hoặc chưa geocode), không hiện trên bản đồ. Tin "Remote" không có địa điểm.` : '';
