@@ -25,7 +25,7 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 
 `data/jobpulse.db` không có trên GitHub. Sau mỗi lần `git pull`, chạy lại `python build_db.py`.
 
-**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub chỉ crawl Arbeitnow, Remotive và VietnamWorks.
+**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub crawl VietnamWorks và 8 nguồn nước ngoài: Arbeitnow, Remotive, Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.
 
 **ITviec chạy từ máy A:** ITviec trả lỗi 403 cho máy chủ GitHub nên không crawl trên Actions (theo quy định: gặp 403 thì dừng, không lách). Ở máy nhà vẫn crawl được: A bấm đúp `crawl_itviec.bat` mỗi ngày (hoặc đặt lịch bằng Task Scheduler). File này tự `git pull`, crawl ITviec rồi commit và push `data/crawled/itviec/`. Cần có [uv](https://docs.astral.sh/uv/) và git đã đăng nhập.
 
@@ -36,6 +36,12 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 | `data/history/headcount_it_2026.csv.gz` | Tin IT đăng từ 04/2026 đến 19/10/2026, chủ yếu ở Mỹ; dùng làm dữ liệu xu hướng chính | 227.402, trong đó 55.617 có lương |
 | `data/crawled/arbeitnow/` | Tin crawl từ Arbeitnow, chủ yếu ở châu Âu, không có lương | 4.357 (crawl ngày 20/12) |
 | `data/crawled/remotive/` | Tin remote từ Remotive, có lương | 13 (API miễn phí chỉ trả bấy nhiêu) |
+| `data/crawled/remoteok/` | Tin remote từ Remote OK, nhiều tin tuyển người ở Mỹ, một phần có lương USD/năm | ~100 mỗi lần (API chỉ trả 100 tin mới nhất) |
+| `data/crawled/jobicy/` | Tin remote ngành kỹ thuật từ Jobicy, ghi nước tuyển, một nửa có lương | ~290 (thử ngày 20/12) |
+| `data/crawled/himalayas/` | Tin remote IT từ Himalayas (5 từ khóa), ghi nước tuyển, một phần có lương | ~1.000 (thử ngày 20/12) |
+| `data/crawled/jobtech/` | Tin Data/IT ở Thụy Điển, API dữ liệu mở của cơ quan việc làm Thụy Điển, không có số lương | 1.000 mới nhất (thử ngày 20/12) |
+| `data/crawled/mycareersfuture/` | Tin IT ở Singapore, cổng việc làm của chính phủ Singapore, gần như tin nào cũng có lương SGD/tháng | 1.000 mới nhất (thử ngày 20/12) |
+| `data/crawled/hnhiring/` | Tin trong bài "Ask HN: Who is hiring?" 3 tháng gần nhất, phần lớn ở Mỹ, một phần có lương | ~700 (thử ngày 20/12) |
 | `data/crawled/vietnamworks/` | Tin Việt Nam: toàn bộ ngành IT và 5 từ khóa của mốc tháng 11; ngày đăng thật, một phần có lương | 746 (crawl ngày 20/12) |
 | `data/crawled/runs.csv` | Nhật ký các lần crawl | |
 | `data/external/` (**không có trên GitHub**, tải qua Drive) | Tin Việt Nam crawl tháng 11/2026 (mốc để so với tháng 12) và tin có mô tả đầy đủ (tháng 9–10/2026). Xem `data/external/README.md` | 1.051 và 10.000 |
@@ -88,7 +94,7 @@ Arbeitnow chỉ giữ tin trong khoảng 7 ngày gần nhất, nên **phải cra
 
 ## Chia việc
 
-Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Không thêm nguồn crawl mới ngoài Saramin.
+Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Nguồn crawl đã chốt: VietnamWorks, ITviec, Saramin và 8 nguồn nước ngoài ở trên. Không thêm nữa.
 
 | | Phần | Việc (hạn) | File của mình |
 |---|---|---|---|
@@ -139,6 +145,12 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 - **Headcount Labs, Tech and Software Jobs** (https://huggingface.co/datasets/HeadcountLabs/tech-jobs), giấy phép ODbL 1.0. Phải ghi nguồn "Headcount Labs" trên web và trong báo cáo.
 - **Arbeitnow Job Board API** (https://www.arbeitnow.com/blog/job-board-api): API miễn phí. Phải ghi nguồn và dẫn link về tin gốc.
 - **Remotive API** (https://remotive.com/api-documentation): phải ghi nguồn và dẫn link về tin gốc, không đăng lại tin lên trang tuyển dụng khác, chỉ gọi vài lần mỗi ngày.
+- **Remote OK API** (https://remoteok.com/api): phải dẫn link về tin trên Remote OK (link thường, không `nofollow`) và ghi tên Remote OK là nguồn. Không dùng logo Remote OK.
+- **Jobicy API** (https://jobi.cy/apidocs): ghi rõ nguồn Jobicy kèm link, nút ứng tuyển dẫn về link tin gốc.
+- **Himalayas API** (https://himalayas.app/api): ghi nguồn và dẫn link về tin gốc.
+- **JobTech JobSearch API** (https://jobsearch.api.jobtechdev.se): dữ liệu mở của Arbetsförmedlingen (Thụy Điển), không cần khóa. Ghi nguồn "Arbetsförmedlingen / JobTech".
+- **MyCareersFuture** (https://www.mycareersfuture.gov.sg): robots.txt cho phép mọi trang; dùng API JSON mà trang web gọi, 3 giây một request. Ghi nguồn và dẫn link về tin gốc.
+- **Hacker News "Who is hiring?"** qua HN Algolia API (https://hn.algolia.com/api): ghi nguồn Hacker News và dẫn link về bình luận gốc.
 - **VietnamWorks** (https://www.vietnamworks.com): dùng API tìm kiếm công khai mà trang web gọi, mỗi ngày một lần, nghỉ 3 giây giữa các request. Phải ghi nguồn và dẫn link về tin gốc.
 
 Mô tả công việc thuộc quyền của nhà tuyển dụng. Repo này chỉ dùng cho mục đích học tập, nên để ở chế độ **Private**. Web chỉ hiển thị số liệu tổng hợp và link về tin gốc, không đăng lại nguyên văn tin tuyển dụng.
