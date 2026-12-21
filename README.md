@@ -25,7 +25,7 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 
 `data/jobpulse.db` không có trên GitHub. Sau mỗi lần `git pull`, chạy lại `python build_db.py`.
 
-**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl lúc 7:00 sáng mỗi ngày và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub crawl VietnamWorks, Saramin (Hàn Quốc) và 8 nguồn nước ngoài khác: Arbeitnow, Remotive, Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.
+**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl khoảng 6:30 sáng mỗi ngày (lượt dự phòng 8:47, GitHub có thể chạy trễ) và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub crawl VietnamWorks, Saramin (Hàn Quốc) và 8 nguồn nước ngoài khác: Arbeitnow, Remotive, Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.
 
 **Không crawl ITviec và TopCV:** cả hai trả lỗi 403 (chặn bot) khi thử ngày 20/12. Theo quy định, gặp 403 thì bỏ, không tìm cách vượt qua.
 
@@ -98,7 +98,7 @@ Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp và
 
 | | Phần | Việc (hạn) | File của mình |
 |---|---|---|---|
-| **A** | Dữ liệu | Theo dõi crawl mỗi sáng (đến 26/12) · Lấy mô tả đầy đủ cho VietnamWorks (21/12) · Trang trực quan "Nguồn dữ liệu" `viz/index.html` theo bài Visualization: bản đồ, số tin theo ngày, cộng dồn, word cloud, mạng kỹ năng PageRank (khung đã có, 24/12 hoàn thiện) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `viz/` |
+| **A** | Dữ liệu | Theo dõi crawl mỗi sáng (đến 26/12) · Trang trực quan "Nguồn dữ liệu" `viz/index.html` theo bài Visualization: bản đồ, số tin theo ngày, cộng dồn, word cloud, mạng kỹ năng PageRank (khung đã có, 24/12 hoàn thiện) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `viz/` |
 | **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Đọc lương kiểu nước ngoài (USD/năm, USD/giờ, SGD/tháng, 만원 của Saramin) · Thêm 7 nguồn mới và tỉ giá SGD, SEK, KRW vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
 | **C** | Phân tích | Nghề đang lên ở Việt Nam · Tháng 11 so với tháng 12 · Kỹ năng tăng nhanh (23/12) · Model lương có MAE (24/12) · Ghép báo cáo (26/12) | `jobpulse/trends.py`, `vn_compare.py`, `skills_trend.py`, `salary_model.py` |
 | **D** | Web | Dựng web trong `web/`, đưa lên Vercel (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) | `web/` |
@@ -119,7 +119,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 | Ngày | Mốc phải xong |
 |---|---|
 | 20/12 | Crawl tự động chạy với VietnamWorks, Saramin và 8 nguồn nước ngoài (xong) |
-| 21/12 | A: mô tả VietnamWorks đầy đủ. B: tỉ lệ `Khác` giảm rõ. D: web chạy được và có link Vercel |
+| 21/12 | B: tỉ lệ `Khác` giảm rõ. D: web chạy được và có link Vercel |
 | 23/12 | B: hàm CRUD có test. C: có kết quả nghề đang lên ở Việt Nam, tháng 11 so với tháng 12, kỹ năng tăng nhanh. D: Dashboard có biểu đồ |
 | 24/12 | Đủ tính năng: chi tiết nghề, Admin, trang Nguồn dữ liệu, model lương |
 | 25/12 | **Tối nay dừng thêm tính năng**, chỉ sửa lỗi. Mỗi người nộp slide phần mình |
@@ -129,7 +129,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 ## Quy tắc làm việc
 
 - **Mỗi người làm trên nhánh riêng, trong thư mục của mình.** Dặn Claude không sửa file của người khác.
-- **Không ai tự commit `data/crawled/`.** GitHub Actions crawl lúc 7:00 mỗi sáng và tự commit. Mỗi sáng `git pull` rồi chạy lại `build_db.py`. Muốn thử crawler mới ở máy thì được, nhưng đừng commit file dữ liệu sinh ra.
+- **Không ai tự commit `data/crawled/`.** GitHub Actions crawl mỗi sáng và tự commit. Mỗi sáng `git pull` rồi chạy lại `build_db.py`. Muốn thử crawler mới ở máy thì được, nhưng đừng commit file dữ liệu sinh ra.
 - **Đặt tên nhánh và commit theo [Conventional Commits](https://www.conventionalcommits.org/), viết bằng tiếng Anh.**
   - Nhánh: `<loại>/<mô-tả-ngắn>`, ví dụ `feat/saramin-crawler`, `fix/role-rules`, `docs/report`.
   - Commit: `<loại>(<phạm vi>): <mô tả>`, viết thường, thể mệnh lệnh, không chấm cuối, ví dụ `feat(crawler): add Saramin crawler`, `fix(normalize): map "Kỹ sư dữ liệu" to Data Engineer`.
