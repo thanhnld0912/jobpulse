@@ -25,7 +25,7 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 
 `data/jobpulse.db` không có trên GitHub. Sau mỗi lần `git pull`, chạy lại `python build_db.py`.
 
-**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl khoảng 6:30 sáng mỗi ngày (lượt dự phòng 8:47, GitHub có thể chạy trễ) và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub crawl VietnamWorks, Saramin (Hàn Quốc) và 8 nguồn nước ngoài khác: Arbeitnow, Remotive, Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.
+**Crawl tự động:** GitHub Actions (`.github/workflows/crawl.yml`) crawl khoảng 6:30 sáng mỗi ngày (lượt dự phòng 8:47, GitHub có thể chạy trễ) và tự commit vào `data/crawled/`. Muốn crawl ngay thì vào tab Actions, chọn "Crawl hằng ngày", bấm "Run workflow". GitHub crawl VietnamWorks và 8 nguồn nước ngoài: Arbeitnow, Remotive, Remote OK, Jobicy, Himalayas, JobTech (Thụy Điển), MyCareersFuture (Singapore), HN Who is hiring.
 
 **Không crawl ITviec và TopCV:** cả hai trả lỗi 403 (chặn bot) khi thử ngày 20/12. Theo quy định, gặp 403 thì bỏ, không tìm cách vượt qua.
 
@@ -42,7 +42,7 @@ uv run --no-project --with-requirements requirements.txt python build_db.py
 | `data/crawled/jobtech/` | Tin Data/IT ở Thụy Điển, API dữ liệu mở của cơ quan việc làm Thụy Điển, không có số lương | 1.000 mới nhất (thử ngày 20/12) |
 | `data/crawled/mycareersfuture/` | Tin IT ở Singapore, cổng việc làm của chính phủ Singapore, gần như tin nào cũng có lương SGD/tháng | 1.000 mới nhất (thử ngày 20/12) |
 | `data/crawled/hnhiring/` | Tin trong bài "Ask HN: Who is hiring?" 3 tháng gần nhất, phần lớn ở Mỹ, một phần có lương | ~700 (thử ngày 20/12) |
-| `data/crawled/saramin/` | Tin IT ở Hàn Quốc từ Saramin, 5 từ khóa tiếng Hàn, 500 tin mới nhất mỗi từ khóa; có thẻ kỹ năng, ít tin ghi lương (đơn vị 만원 = 10.000 KRW) | 1.924 (thử ngày 20/12) |
+| `data/crawled/saramin/` | Tin IT ở Hàn Quốc từ Saramin, 5 từ khóa tiếng Hàn, 500 tin mới nhất mỗi từ khóa; có thẻ kỹ năng, ít tin ghi lương (đơn vị 만원 = 10.000 KRW) | 1.924 (thử ngày 20/12), **đã dừng**: từ 21/12 Saramin chặn kết nối |
 | `data/crawled/vietnamworks/` | Tin Việt Nam: toàn bộ ngành IT và 5 từ khóa của mốc tháng 11; ngày đăng thật, một phần có lương | 746 (crawl ngày 20/12) |
 | `data/crawled/runs.csv` | Nhật ký các lần crawl | |
 | `data/external/` (**không có trên GitHub**, tải qua Drive) | Tin Việt Nam crawl tháng 11/2026 (mốc để so với tháng 12) và tin có mô tả đầy đủ (tháng 9–10/2026). Xem `data/external/README.md` | 1.051 và 10.000 |
@@ -94,12 +94,12 @@ Arbeitnow chỉ giữ tin trong khoảng 7 ngày gần nhất, nên **phải cra
 
 ## Chia việc
 
-Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Nguồn crawl đã chốt: VietnamWorks, Saramin và 8 nguồn nước ngoài ở trên. Không thêm nữa.
+Mỗi người làm trên nhánh riêng, chỉ sửa file của mình, gộp vào `main` bằng pull request. Nguồn crawl đã chốt: VietnamWorks và 8 nguồn nước ngoài ở trên (Saramin đã dừng vì bị chặn). Không thêm nữa.
 
 | | Phần | Việc (hạn) | File của mình |
 |---|---|---|---|
 | **A** | Dữ liệu | Theo dõi crawl mỗi sáng (đến 26/12) · Trang trực quan "Nguồn dữ liệu" `viz/index.html` theo bài Visualization: bản đồ, số tin theo ngày, cộng dồn, word cloud, mạng kỹ năng PageRank (khung đã có, 24/12 hoàn thiện) | `jobpulse/crawlers/`, `jobpulse/source_stats.py`, `viz/` |
-| **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Đọc lương kiểu nước ngoài (USD/năm, USD/giờ, SGD/tháng, 만원 của Saramin) · Thêm 7 nguồn mới và tỉ giá SGD, SEK, KRW vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
+| **B** | Database | Quy tắc tiếng Việt trong `normalize.py` để giảm nhóm `Khác` (21/12) · Đọc lương kiểu nước ngoài (USD/năm, USD/giờ, SGD/tháng) · Thêm 6 nguồn mới và tỉ giá SGD, SEK vào `contract.py`, báo nhóm trước (21/12) · Hàm thêm/sửa/xoá nguồn, có test (23/12) | `jobpulse/normalize.py`, `build_db.py`, `jobpulse/crud.py` |
 | **C** | Phân tích | Nghề đang lên ở Việt Nam · Tháng 11 so với tháng 12 · Kỹ năng tăng nhanh (23/12) · Model lương có MAE (24/12) · Ghép báo cáo (26/12) | `jobpulse/trends.py`, `vn_compare.py`, `skills_trend.py`, `salary_model.py` |
 | **D** | Web | Dựng web trong `web/`, đưa lên Vercel (21/12) · Biểu đồ, lọc theo vùng (23/12) · Gắn kết quả của C, trang của A, Admin dùng hàm của B (24/12) · Ghép slide (25/12) | `web/` |
 
@@ -118,7 +118,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 
 | Ngày | Mốc phải xong |
 |---|---|
-| 20/12 | Crawl tự động chạy với VietnamWorks, Saramin và 8 nguồn nước ngoài (xong) |
+| 20/12 | Crawl tự động chạy với VietnamWorks và 8 nguồn nước ngoài (xong; Saramin dừng từ 21/12 vì bị chặn) |
 | 21/12 | B: tỉ lệ `Khác` giảm rõ. D: web chạy được và có link Vercel |
 | 23/12 | B: hàm CRUD có test. C: có kết quả nghề đang lên ở Việt Nam, tháng 11 so với tháng 12, kỹ năng tăng nhanh. D: Dashboard có biểu đồ |
 | 24/12 | Đủ tính năng: chi tiết nghề, Admin, trang Nguồn dữ liệu, model lương |
@@ -150,7 +150,7 @@ Phối hợp: A và C viết hàm trả về list/dict, D chỉ gọi hàm và v
 - **JobTech JobSearch API** (https://jobsearch.api.jobtechdev.se): dữ liệu mở của Arbetsförmedlingen (Thụy Điển), không cần khóa. Ghi nguồn "Arbetsförmedlingen / JobTech".
 - **MyCareersFuture** (https://www.mycareersfuture.gov.sg): robots.txt cho phép mọi trang; dùng API JSON mà trang web gọi, 3 giây một request. Ghi nguồn và dẫn link về tin gốc.
 - **Hacker News "Who is hiring?"** qua HN Algolia API (https://hn.algolia.com/api): ghi nguồn Hacker News và dẫn link về bình luận gốc.
-- **Saramin** (https://www.saramin.co.kr): robots.txt cho phép trang tìm kiếm và trang tin; chỉ đọc trang tìm kiếm, nghỉ 3 giây giữa các request, tối đa 25 trang mỗi lần. Phải ghi nguồn và dẫn link về tin gốc.
+- **Saramin** (https://www.saramin.co.kr): robots.txt cho phép trang tìm kiếm và trang tin; chỉ đọc trang tìm kiếm, nghỉ 3 giây giữa các request, tối đa 25 trang mỗi lần. Phải ghi nguồn và dẫn link về tin gốc. Từ 21/12 Saramin không cho kết nối (cả từ GitHub lẫn máy ở Việt Nam), theo quy định thì dừng, không lách. Code vẫn giữ trong `crawlers/saramin.py`.
 - **VietnamWorks** (https://www.vietnamworks.com): dùng API tìm kiếm công khai mà trang web gọi, mỗi ngày một lần, nghỉ 3 giây giữa các request. Phải ghi nguồn và dẫn link về tin gốc.
 
 Mô tả công việc thuộc quyền của nhà tuyển dụng. Repo này chỉ dùng cho mục đích học tập, nên để ở chế độ **Private**. Web chỉ hiển thị số liệu tổng hợp và link về tin gốc, không đăng lại nguyên văn tin tuyển dụng.
