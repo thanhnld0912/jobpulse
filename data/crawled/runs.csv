@@ -21,3 +21,12 @@ jobtech,2026-12-21T08:47:27+07:00,2026-12-21T08:48:45+07:00,2000,ok,
 mycareersfuture,2026-12-21T08:48:45+07:00,2026-12-21T08:50:38+07:00,278,error,HTTPError: 503 Server Error: Service Unavailable for url: https://api.mycareersfuture.gov.sg/v2/jobs?limit=100&page=3&sortBy=new_posting_date&categories=Information+Technology
 hnhiring,2026-12-21T08:50:38+07:00,2026-12-21T08:50:47+07:00,707,ok,
 saramin,2026-12-21T08:50:47+07:00,2026-12-21T08:52:56+07:00,0,error,"ConnectTimeout: HTTPSConnectionPool(host='www.saramin.co.kr', port=443): Max retries exceeded with url: /zf_user/search/recruit?searchword=%EA%B0%9C%EB%B0%9C%EC%9E%90&recruitPage=1&recruitPageCount=100&recruitSort=reg_dt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.saramin.co.kr', port=443) at 0x7f94fb8eac90>, 'Connection to www.saramin.co.kr timed out. (connect timeout=30)'))"
+arbeitnow,2026-12-21T09:00:07+07:00,2026-12-21T09:01:23+07:00,4521,ok,
+remotive,2026-12-21T09:01:23+07:00,2026-12-21T09:01:23+07:00,14,ok,
+vietnamworks,2026-12-21T09:01:23+07:00,2026-12-21T09:02:01+07:00,715,ok,
+remoteok,2026-12-21T09:02:01+07:00,2026-12-21T09:02:02+07:00,99,ok,
+jobicy,2026-12-21T09:02:02+07:00,2026-12-21T09:02:17+07:00,292,ok,
+himalayas,2026-12-21T09:02:17+07:00,2026-12-21T09:13:30+07:00,4454,ok,
+jobtech,2026-12-21T09:13:30+07:00,2026-12-21T09:14:30+07:00,2000,ok,
+mycareersfuture,2026-12-21T09:14:30+07:00,2026-12-21T09:29:22+07:00,4461,ok,
+hnhiring,2026-12-21T09:29:22+07:00,2026-12-21T09:29:32+07:00,707,ok,
