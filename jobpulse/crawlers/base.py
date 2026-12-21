@@ -30,7 +30,7 @@ class BaseCrawler:
     name = "base"
     user_agent = "JobPulse/0.1 (student project, non-commercial)"
     delay = 3.0        # giây nghỉ giữa 2 request
-    retries = 3
+    retries = 5        # máy chủ bận (429, 5xx) thường hết sau vài chục giây: chờ 6, 12, 24, 48 giây rồi thử lại
 
     def __init__(self, max_pages=10):
         self.max_pages = max_pages

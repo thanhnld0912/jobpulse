@@ -104,7 +104,7 @@ footer{font-size:14px;color:var(--soft)}
       <rect x="20" y="206" width="170" height="38"/>
      </g>
      <text x="34" y="60">VietnamWorks</text><text x="34" y="108">Arbeitnow, Remotive</text><text x="34" y="156">6 nguồn nước ngoài</text>
-     <text x="34" y="230">Saramin (Hàn Quốc)</text>
+     <text x="34" y="230">Saramin: bị chặn, đã dừng</text>
      <!-- thu thập -->
      <rect x="240" y="64" width="170" height="78" fill="currentColor"/>
      <text x="254" y="94" fill="var(--bg)" font-weight="700" font-size="15">GitHub Actions</text>
@@ -150,7 +150,6 @@ footer{font-size:14px;color:var(--soft)}
   <div class="kpis">
    <div class="kpi"><b>746</b><span>VietnamWorks</span></div>
    <div class="kpi"><b>4.354</b><span>Arbeitnow (châu Âu)</span></div>
-   <div class="kpi"><b>1.924</b><span>Saramin (Hàn Quốc)</span></div>
    <div class="kpi"><b>4.094</b><span>6 nguồn nước ngoài mới</span></div>
    <div class="kpi"><b>13</b><span>Remotive</span></div>
    <div class="kpi warn"><b>7 ngày</b><span>còn lại đến 27/12</span></div>
@@ -161,8 +160,8 @@ footer{font-size:14px;color:var(--soft)}
 
 <section class="band" id="nguon">
  <div class="in">
-  <h2>10 nguồn, đã chạy đủ</h2>
-  <p class="lead">GitHub tự crawl cả 10 nguồn mỗi sáng, không thêm nữa. Trang nào trả 403 (chặn bot) hoặc robots.txt cấm thì bỏ.</p>
+  <h2>9 nguồn đang chạy</h2>
+  <p class="lead">GitHub tự crawl cả 9 nguồn mỗi sáng, không thêm nữa. Trang nào trả 403 (chặn bot) hoặc robots.txt cấm thì bỏ.</p>
   <div class="cols" id="cols"></div>
   <p class="note">Quy định nhóm: tuân thủ robots.txt, nghỉ ít nhất 3 giây giữa các request, gặp 403 hoặc Cloudflare thì dừng, không tìm cách vượt qua. Web chỉ hiện số liệu tổng hợp và link về tin gốc, không đăng lại mô tả công việc.</p>
  </div>
@@ -232,7 +231,6 @@ const groups = [
  {cls:'on', title:'Đang chạy', items:[
   ['VietnamWorks','746','Việt Nam, toàn bộ ngành IT, một phần có lương'],
   ['Arbeitnow','4.354','Chủ yếu Đức và châu Âu, không có lương'],
-  ['Saramin','1.924','Hàn Quốc, 5 từ khóa IT tiếng Hàn, có thẻ kỹ năng'],
   ['Himalayas','998','Tin remote, ghi nước tuyển, một phần có lương'],
   ['JobTech','1.000','Thụy Điển, dữ liệu mở của nhà nước'],
   ['MyCareersFuture','999','Singapore, cổng việc làm nhà nước, gần như tin nào cũng có lương'],
@@ -242,6 +240,7 @@ const groups = [
   ['Remotive','13','Tin remote có lương'],
  ]},
  {cls:'no', title:'Không crawl', items:[
+  ['Saramin (Hàn Quốc)','','Từ 21/12 không cho kết nối'],
   ['ITviec','','403 với máy chủ GitHub'],
   ['TopCV','','403 Cloudflare'],
   ['Arbeitsagentur (Đức)','','403'],
@@ -291,7 +290,7 @@ document.getElementById('people').innerHTML = people.map(p => `
  <p class="talk"><b>Thuyết trình:</b> ${esc(p.talk)}</p></article>`).join('');
 
 const days = [
- ['20/12','done',[['','Crawl tự động chạy với 10 nguồn','ok']]],
+ ['20/12','done',[['','Crawl tự động chạy với 9 nguồn (Saramin dừng từ 21/12 vì bị chặn)','ok']]],
  ['21/12','',[['B','Tỉ lệ Khác giảm rõ'],['D','Web chạy, có link Vercel']]],
  ['23/12','',[['B','Hàm CRUD có test'],['C','Bảng nghề lên, T11 so với T12, kỹ năng'],['D','Dashboard có biểu đồ']]],
  ['24/12','',[['A','Trang Nguồn dữ liệu'],['C','Model lương có MAE'],['D','Đủ các trang và Admin']]],
