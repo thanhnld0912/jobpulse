@@ -142,6 +142,13 @@ class DeleteTest(unittest.TestCase):
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 1)
         self.assertEqual(self.con.execute("SELECT COUNT(*) FROM job_skills").fetchone()[0], 0)
 
+    def test_delete_original_keeps_duplicate_from_other_source(self):
+        # Tin 3 (remotive) là bản trùng của tin 2 (arbeitnow): xoá arbeitnow thì tin 3 thành tin gốc
+        self.con.execute("UPDATE jobs SET duplicate_of = 2 WHERE id = 3")
+        crud.delete_source(self.con, "arbeitnow", delete_jobs=True)
+        self.assertEqual(self.con.execute("SELECT id, duplicate_of FROM jobs").fetchall(), [(3, None)])
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM jobs_unique").fetchone()[0], 1)
+
     def test_delete_missing_source_fails(self):
         with self.assertRaises(crud.SourceError):
             crud.delete_source(self.con, "khongco")

@@ -372,3 +372,71 @@ def region_from_country(code, city=None):
     if code in ASIA_CODES:
         return ASIA
     return "Khác"
+
+
+# ---------------------------------------------------------------- tin trùng
+# Chữ đuôi pháp nhân bỏ đi khi so tên công ty: "TIKTOK PTE. LTD." = "TikTok"
+_COMPANY_SUFFIX_RE = re.compile(r"\b(?:pte|ltd|limited|inc|llc|gmbh|ag|ab|sa|sas|bv|co|corp|corporation|company|plc"
+                                r"|công ty|tnhh|cổ phần|cp|jsc)\b")
+_NON_WORD_RE = re.compile(r"[\W_]+")
+CROSS_SOURCE_DAYS = 30   # tin khác nguồn chỉ coi là trùng nếu ngày đăng cách nhau không quá chừng này ngày
+
+
+def _norm(text):
+    return _NON_WORD_RE.sub(" ", text.lower()).strip() if isinstance(text, str) else ""
+
+
+def dedup_key(title, company):
+    """Khoá so trùng: tiêu đề và tên công ty viết thường, bỏ dấu câu, emoji và đuôi pháp nhân.
+    Trả về None khi thiếu tên công ty (không đủ căn cứ để coi là trùng).
+
+    >>> dedup_key("🌍 Senior DevOps Engineer!", "TIKTOK PTE. LTD.")
+    ('senior devops engineer', 'tiktok')
+    """
+    company = _norm(_COMPANY_SUFFIX_RE.sub(" ", _norm(company)))
+    return (_norm(title), company) if company else None
+
+
+def _days_apart(a, b):
+    from datetime import date
+    if not a or not b:
+        return 0   # thiếu ngày đăng: không loại vì lý do ngày
+    return abs((date.fromisoformat(a[:10]) - date.fromisoformat(b[:10])).days)
+
+
+def _same_job(a, b):
+    if a["source"] == b["source"]:
+        # Cùng nguồn mà khác mã tin: là tin đăng lại (hoặc đăng cho nhiều nước) khi mô tả giống nhau. Không dựa vào
+        # địa điểm, vì công ty môi giới ở MyCareersFuture đăng cùng tiêu đề "Islandwide" cho nhiều khách hàng khác nhau.
+        desc_a, desc_b = _norm(a.get("description"))[:300], _norm(b.get("description"))[:300]
+        if desc_a and desc_b:
+            return desc_a == desc_b
+        return _norm(a.get("location_raw")) == _norm(b.get("location_raw"))   # thiếu mô tả: đành so địa điểm
+    # Khác nguồn: cùng tiêu đề, cùng công ty, đăng gần nhau
+    return _days_apart(a.get("posted_date"), b.get("posted_date")) <= CROSS_SOURCE_DAYS
+
+
+def find_duplicates(jobs):
+    """Tìm tin trùng. `jobs` là list dict có id, source, title, company, location_raw, description, posted_date.
+
+    Trả về {id tin trùng: id tin gốc}. Tin gốc là tin đăng sớm nhất trong nhóm (tin đăng lại không được tính
+    như tin mới khi so xu hướng). Tin không có trong kết quả là tin gốc hoặc không trùng với tin nào.
+    """
+    groups = {}
+    for job in jobs:
+        key = dedup_key(job.get("title"), job.get("company"))
+        if key:
+            groups.setdefault(key, []).append(job)
+    duplicate_of = {}
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        group.sort(key=lambda j: (j.get("posted_date") or "9999", j["id"]))
+        originals = []
+        for job in group:
+            original = next((o for o in originals if _same_job(o, job)), None)
+            if original is None:
+                originals.append(job)
+            else:
+                duplicate_of[job["id"]] = original["id"]
+    return duplicate_of

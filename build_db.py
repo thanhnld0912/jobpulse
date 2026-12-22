@@ -15,7 +15,9 @@ import sys
 from jobpulse import crud
 from jobpulse.contract import CRAWLED_DIR, DB_PATH, HISTORY_DIR, RUNS_LOG
 from jobpulse.external import load_external
-from jobpulse.normalize import SKILLS, classify_level, classify_region, classify_role, extract_skills, parse_salary
+from jobpulse.normalize import (
+    SKILLS, classify_level, classify_region, classify_role, extract_skills, find_duplicates, parse_salary,
+)
 
 SCHEMA = """
 CREATE TABLE jobs (
@@ -27,8 +29,11 @@ CREATE TABLE jobs (
     posted_date TEXT,
     first_seen TEXT NOT NULL, last_seen TEXT NOT NULL,                 -- ngày crawl đầu tiên / gần nhất thấy tin
     url TEXT, description TEXT,
+    duplicate_of INTEGER REFERENCES jobs(id) ON DELETE SET NULL,     -- tin trùng: id tin gốc; NULL: tin gốc
     UNIQUE (source, external_id)
 );
+-- Mỗi tin tuyển một lần: bỏ tin đăng lại và tin trùng giữa các nguồn. Dùng view này khi đếm tin hoặc so xu hướng.
+CREATE VIEW jobs_unique AS SELECT * FROM jobs WHERE duplicate_of IS NULL;
 CREATE TABLE skills (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
 CREATE TABLE job_skills (
     job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
@@ -74,16 +79,19 @@ def build():
     skill_ids = {name: i for i, name in enumerate(SKILLS, 1)}
     con.executemany("INSERT INTO skills VALUES (?, ?)", [(i, n) for n, i in skill_ids.items()])
 
-    links = []
+    links, dedup_input = [], []
     for job_id, ((source, external_id), rec) in enumerate(latest.items(), 1):
         low, high = parse_salary(rec["salary_raw"])
         region = classify_region(rec["location_raw"], default_region[source])
-        con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, NULL)", (
             job_id, source, external_id, rec["title"], rec["company"], classify_role(rec["title"]),
             classify_level(rec["title"]), region, rec["location_raw"], rec["work_type"], rec["salary_raw"],
             low, high, rec["posted_date"], *seen[(source, external_id)], rec["url"], rec["description"]))
         links += [(job_id, skill_ids[name]) for name in extract_skills(rec["description"])]
+        dedup_input.append({"id": job_id, "source": source, **rec})
     con.executemany("INSERT INTO job_skills VALUES (?, ?)", links)
+    duplicates = find_duplicates(dedup_input)
+    con.executemany("UPDATE jobs SET duplicate_of = ? WHERE id = ?", [(o, d) for d, o in duplicates.items()])
 
     if RUNS_LOG.exists():
         with open(RUNS_LOG, encoding="utf-8") as f:
@@ -102,7 +110,7 @@ def build():
 
     load_external(con)
     con.commit()
-    for table in ("sources", "jobs", "skills", "job_skills", "crawl_runs", "history_jobs", "vn_baseline_nov",
+    for table in ("sources", "jobs", "jobs_unique", "skills", "job_skills", "crawl_runs", "history_jobs", "vn_baseline_nov",
                   "postings_desc"):
         print(f"  {table}: {con.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]:,} dòng")
     con.close()

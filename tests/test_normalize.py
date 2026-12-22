@@ -4,7 +4,8 @@ import unittest
 
 from jobpulse import normalize
 from jobpulse.normalize import (
-    classify_level, classify_region, classify_role, detect_currency, parse_salary, region_from_country,
+    classify_level, classify_region, classify_role, dedup_key, detect_currency, find_duplicates, parse_salary,
+    region_from_country,
 )
 
 # Tỉ giá cố định cho test, để test không đổi kết quả khi contract.py cập nhật tỉ giá
@@ -202,6 +203,45 @@ class SalaryTest(unittest.TestCase):
         from jobpulse.contract import RATES_TO_VND
         self.assertEqual(parse_salary("$80k - $100k"), parse_salary("$80k - $100k", RATES_TO_VND))
         self.assertEqual(parse_salary("$80k - $100k", {"USD": 24_000}), (160_000_000, 200_000_000))
+
+
+def job(id, source="mycareersfuture", title="Java Developer", company="ACME PTE. LTD.", location="Islandwide",
+        description="Build payment APIs in Java.", posted_date="2026-12-10"):
+    return {"id": id, "source": source, "title": title, "company": company, "location_raw": location,
+            "description": description, "posted_date": posted_date}
+
+
+class DuplicateTest(unittest.TestCase):
+    def test_key_ignores_case_punctuation_and_legal_suffix(self):
+        self.assertEqual(dedup_key("Senior DevOps Engineer!", "TikTok Pte. Ltd."), dedup_key("senior devops engineer", "TIKTOK"))
+        self.assertIsNone(dedup_key("Java Developer", None))
+
+    def test_repost_points_to_earliest(self):
+        jobs = [job(1, posted_date="2026-12-17"), job(2, posted_date="2026-12-06"), job(3, posted_date="2026-12-13")]
+        self.assertEqual(find_duplicates(jobs), {1: 2, 3: 2})
+
+    def test_same_title_different_description_is_not_duplicate(self):
+        # Công ty môi giới đăng cùng tiêu đề cho hai khách hàng khác nhau
+        jobs = [job(1), job(2, description="Maintain a core banking system in Java.")]
+        self.assertEqual(find_duplicates(jobs), {})
+
+    def test_multi_country_posting_is_duplicate(self):
+        jobs = [job(1, source="himalayas", location="Remote - Spain"), job(2, source="himalayas", location="Remote - France")]
+        self.assertEqual(find_duplicates(jobs), {2: 1})
+
+    def test_without_description_compare_location(self):
+        jobs = [job(1, description=None), job(2, description=None), job(3, description=None, location="Tampines")]
+        self.assertEqual(find_duplicates(jobs), {2: 1})
+
+    def test_cross_source_within_window(self):
+        jobs = [job(1, source="arbeitnow", company="reddit", description="A"),
+                job(2, source="jobicy", company="Reddit", description="B", posted_date="2026-12-20"),
+                job(3, source="himalayas", company="Reddit", description="C", posted_date="2027-02-01")]
+        self.assertEqual(find_duplicates(jobs), {2: 1})   # tin 3 đăng sau hơn 30 ngày: coi là đợt tuyển mới
+
+    def test_different_company_or_missing_company_never_duplicate(self):
+        jobs = [job(1), job(2, company="Other Co"), job(3, company=""), job(4, company="")]
+        self.assertEqual(find_duplicates(jobs), {})
 
 
 if __name__ == "__main__":
