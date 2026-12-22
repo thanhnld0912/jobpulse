@@ -187,10 +187,10 @@ def parse_salary(text, rates=None):
 
     >>> parse_salary("10tr-12tr ₫/tháng")
     (10000000, 12000000)
-    >>> parse_salary("$80k - $100k")
-    (173333333, 216666667)
-    >>> parse_salary("$76k-98k / $22-27/h")
-    (164666667, 212333333)
+    >>> parse_salary("$120k - $144k", {"USD": 25_000})         # lương năm -> tháng: 120.000 / 12 x 25.000
+    (250000000, 300000000)
+    >>> parse_salary("$72k-96k / $22-27/h", {"USD": 25_000})   # chỉ đọc phương án đầu
+    (150000000, 200000000)
     >>> parse_salary("Thỏa thuận")
     (None, None)
     """

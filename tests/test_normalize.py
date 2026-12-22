@@ -184,7 +184,9 @@ class SalaryTest(unittest.TestCase):
                     ("500000 - 860000 USD/annual", (None, None))])
 
     def test_default_rates_come_from_contract(self):
-        self.assertEqual(parse_salary("$80k - $100k"), (173_333_333, 216_666_667))
+        from jobpulse.contract import RATES_TO_VND
+        self.assertEqual(parse_salary("$80k - $100k"), parse_salary("$80k - $100k", RATES_TO_VND))
+        self.assertEqual(parse_salary("$80k - $100k", {"USD": 24_000}), (160_000_000, 200_000_000))
 
 
 if __name__ == "__main__":
