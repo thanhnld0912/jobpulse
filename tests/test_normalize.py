@@ -89,6 +89,21 @@ class RoleTest(unittest.TestCase):
             ("Middle/ Senior Ruby On Rails - Hybrid working", "Web/Full-stack"),
             ("Forward Deployed Engineer", "Software"),
             ("Software Engineer, Backend", "Web/Full-stack"),   # quy tắc cũ vẫn giữ
+            ("Engineering Manager - Compilers", "Software"),
+            ("Software Development Engineer in Test", "QA/Test"),
+            ("Senior Penetration Tester", "Security"),
+            ("Software Developer (Node JS)", "Web/Full-stack"),
+        ])
+
+    def test_ai_as_domain_does_not_override_function(self):
+        self.check([
+            ("Senior Full Stack Developer (AI-first)", "Web/Full-stack"),
+            ("Senior Product Manager - AI Services", "BA/Product"),
+            ("Android Engineer – AI-Assisted Development", "Mobile"),
+            ("AI Engineer", "AI/ML"),
+            ("Chuyên Viên Lập Trình AI (AI Developer)", "AI/ML"),
+            ("Forward Deployed Engineer, Generative AI", "AI/ML"),
+            ("Head of Enterprise AI Governance", "AI/ML"),     # không nói chức năng khác: vẫn là AI/ML
         ])
 
     def test_not_a_string(self):

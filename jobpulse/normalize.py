@@ -12,11 +12,14 @@ from jobpulse.contract import RATES_TO_VND
 # history_jobs đã tính sẵn theo 10 nhóm (chưa có BA/Product): so sánh với dữ liệu lịch sử thì bỏ nhóm BA/Product,
 # hoặc tạo lại dữ liệu lịch sử bằng tools/make_history.py.
 ROLES = [
-    ("AI/ML", r"machine learning|\bml\b|mlops|(?-i:\bAI\b)|computer vision|vision computer|deep learning|\bllms?\b|\bnlp\b"
-              r"|artificial intelligence|\bagentic\b|gen ?ai\b"
-              r"|trí tuệ nhân tạo|học máy|thị giác máy tính|xử lý ngôn ngữ"),
+    # Chữ "AI" đứng riêng chỉ là lĩnh vực ("Full-Stack Engineer (AI)" vẫn là Web) nên xét ở nhóm "AI/ML" thứ hai bên dưới;
+    # ở đây chỉ giữ các mẫu chắc chắn là nghề AI.
+    ("AI/ML", r"machine learning|\bml\b|mlops|computer vision|vision computer|deep learning|\bllms?\b|\bnlp\b"
+              r"|artificial intelligence|\bagentic\b|gen ?ai\b|generative ai|aigc|(?-i:\bAI\b)[- ]model"
+              r"|(?-i:\bAI\b) (?:tech )?(?:engineer|developer|researcher|research|scientist|architect|solution|specialist|expert|lead)"
+              r"|trí tuệ nhân tạo|học máy|thị giác máy tính|xử lý ngôn ngữ|(?:lập trình|chuyên gia|kỹ sư) (?-i:\bAI\b)"),
     ("Security", r"cyber|(?:it|information|cloud|application|network|product) security"
-                 r"|security (?:\w+ )?(?:engineer|analyst|architect|specialist)|pentest|(?-i:\bSOC\b)|\bsiem\b|threat|incident response"
+                 r"|security (?:\w+ )?(?:engineer|analyst|architect|specialist|consultant)|pentest|penetration test|identity (?:engineer|and access)|\biam\b|(?-i:\bSOC\b)|\bsiem\b|threat|incident response"
                  r"|bảo mật|an ninh mạng|an toàn thông tin|an ninh thông tin"
                  r"|informationssicherheit|it-sicherheit|informationssäkerhet|it-säkerhet"),
     ("Data", r"\bdata (?:engineer|scientist|analyst|architect|platform|engineering|science|analytics)|data analy"
@@ -28,18 +31,19 @@ ROLES = [
                      r"|virtuali[sz]ation|vmware"
                      r"|điện toán đám mây|ảo hóa|quản trị hạ tầng|hạ tầng (?:cntt|it\b|công nghệ|mạng|hệ thống|máy chủ|đám mây)"),
     ("QA/Test", r"(?-i:\bQA\b|\bQC\b)|tester|\bsdet\b|test automation|automation test|manual test"
-                r"|\b(?:software |system |qa )?test(?:ing)? (?:engineer|analyst|lead|manager|specialist)"
+                r"|\b(?:software |system |qa )?test(?:ing)? (?:engineer|analyst|lead|manager|specialist)|engineer in test"
                 r"|kiểm thử|kiểm định phần mềm|testare|testutvecklare|softwaretest"),
     ("Embedded", r"embedded|firmware|hardware (?:design|engineer|development)|(?-i:\bSoC\b)|\basic\b|\bfpga\b|\bpcba?\b|\bsi/pi\b|semiconductor"
                  r"|nhúng|phần cứng|vi mạch|bán dẫn|hårdvara"),
-    ("Mobile", r"\bios\b|android|mobile (?:\w+ )?(?:engineer|developer)|flutter|react native"),
+    ("Mobile", r"\bios\b|android|mobile (?:\w+ )?(?:engineer|developer|lead)|flutter|react native"),
     ("Web/Full-stack", r"full[- ]?stack|front[- ]?end|back[- ]?end|\bweb (?:developer|engineer|application)|\bphp\b|\.net\b"
-                       r"|reactjs|node\.?js|laravel|ruby on rails|\brails\b|magento|wordpress|angular|vue\.?js"
+                       r"|reactjs|node\.? ?js|laravel|ruby on rails|\brails\b|magento|wordpress|angular|\bvue\b|vue\.?js"
                        r"|webentwickl|webb?utveckl"),
     # BA/Product đứng trước IT Support và Software: "Business Analyst (ServiceNow)", "Product Owner, Workday" là BA/Product
     ("BA/Product", r"business analy|(?-i:\bBA\b|\bPO\b)|product owner|product manager|head of product|scrum master|agile coach"
                    r"|requirements? analyst|phân tích nghiệp vụ|phân tích yêu cầu|quản lý sản phẩm (?:số|công nghệ)"
                    r"|quản trị agile|kravanalytiker|produktägare|produktansvarig"),
+    ("AI/ML", r"(?-i:\bAI\b)"),   # "AI" đứng riêng: chỉ khi tiêu đề không nói rõ chức năng khác ở trên
     ("IT Support/Network", r"(?-i:\bIT\b)|\bit[- ](?:systems?|support|specialist|technician|tekniker|infrastructure|operations)"
                            r"|helpdesk|help desk|service desk|desktop (?:support|engineer)|1st line|first line|technical support"
                            r"|application support|\bitsm\b|\bmis\b|systems? (?:administrator|admin|engineer|analyst)|\bnetworking\b"
@@ -48,7 +52,7 @@ ROLES = [
                            r"|cntt|công nghệ thông tin|hỗ trợ kỹ thuật|kỹ sư (?:mạng|network)|quản trị mạng|hệ thống mạng|mạng máy tính"
                            r"|quản trị hệ thống|hệ thống thông tin|trung tâm dữ liệu|máy chủ|viễn thông"
                            r"|systemadministrat|systemtekniker|nätverk|netzwerk|serverhall"),
-    ("Software", r"software|developer|product engineer|programmer|\bswe\b|solutions? architect|\bjava\b|python|golang|c\+\+|\bdev\b"
+    ("Software", r"software|developer|product engineer|programmer|engineering manager|\bswe\b|solutions? architect|\bjava\b|python|golang|c\+\+|\bdev\b"
                  r"|\brust\b|tech(?:nical)? lead|forward deployed|founding engineer|member of technical staff|\bmts\b"
                  r"|\bsap\b|\berp\b|odoo|dynamics 365|\bd365\b|servicenow|salesforce|workday|\brpa\b"
                  r"|lập trình|phần mềm|phát triển (?:và vận hành )?(?:ứng dụng|hệ thống)|chuyên viên ứng dụng"
