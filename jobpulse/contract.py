@@ -45,11 +45,14 @@ SOURCE_DEFAULT_REGION = {
     "hnhiring": "Khác",            # nhiều nước, phần lớn ở Mỹ nhưng tin không ghi thì không đoán
 }
 
-# Tỉ giá ước lượng để quy mọi mức lương về VND/tháng. Cập nhật nếu cần.
+# Tỉ giá để quy mọi mức lương về VND/tháng: VND cho 1 đơn vị tiền, chụp một lần cho cả dự án (không đổi theo
+# ngày đăng tin, để build_db.py chạy không cần mạng và ra cùng kết quả). Nguồn: Frankfurter (frankfurter.dev,
+# tổng hợp tỉ giá ngân hàng trung ương), ngày 22/12/2026. Cập nhật tỉ giá thì đổi cả RATES_DATE.
 # Mã nào chưa có ở đây thì normalize.parse_salary bỏ qua lương đó (trả None), không đoán.
+RATES_DATE = "2026-12-22"
 RATES_TO_VND = {
-    "VND": 1, "USD": 26_000, "EUR": 30_000, "GBP": 35_000,
-    "SGD": 20_000,   # MyCareersFuture
-    "SEK": 2_700,    # JobTech
-    "CAD": 19_000, "AUD": 17_000, "CHF": 32_000, "PLN": 7_000, "INR": 300,   # Himalayas, Jobicy, HN
+    "VND": 1, "USD": 26_080, "EUR": 27_920, "GBP": 33_360,
+    "SGD": 20_040,   # MyCareersFuture
+    "SEK": 2_477,    # JobTech
+    "CAD": 18_100, "AUD": 16_880, "CHF": 30_070, "PLN": 6_300, "INR": 283,   # Himalayas, Jobicy, HN
 }
