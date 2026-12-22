@@ -12,14 +12,15 @@ import json
 import sqlite3
 import sys
 
-from jobpulse.contract import CRAWLED_DIR, DB_PATH, HISTORY_DIR, RUNS_LOG, SOURCE_DEFAULT_REGION
+from jobpulse import crud
+from jobpulse.contract import CRAWLED_DIR, DB_PATH, HISTORY_DIR, RUNS_LOG
 from jobpulse.external import load_external
 from jobpulse.normalize import SKILLS, classify_level, classify_region, classify_role, extract_skills, parse_salary
 
 SCHEMA = """
 CREATE TABLE jobs (
     id INTEGER PRIMARY KEY,
-    source TEXT NOT NULL, external_id TEXT NOT NULL,
+    source TEXT NOT NULL REFERENCES sources(name), external_id TEXT NOT NULL,
     title TEXT NOT NULL, company TEXT, role TEXT NOT NULL, level TEXT NOT NULL,
     region TEXT NOT NULL, location_raw TEXT, work_type TEXT,
     salary_raw TEXT, salary_min_vnd INTEGER, salary_max_vnd INTEGER,   -- VND/tháng
@@ -66,15 +67,17 @@ def build():
     DB_PATH.unlink(missing_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.execute("PRAGMA foreign_keys = ON")
+    latest, seen = load_crawled()
+    crud.seed_sources(con, {source for source, _ in latest})   # bảng sources phải có trước jobs (khoá ngoại)
+    default_region = crud.default_regions(con)
     con.executescript(SCHEMA)
     skill_ids = {name: i for i, name in enumerate(SKILLS, 1)}
     con.executemany("INSERT INTO skills VALUES (?, ?)", [(i, n) for n, i in skill_ids.items()])
 
-    latest, seen = load_crawled()
     links = []
     for job_id, ((source, external_id), rec) in enumerate(latest.items(), 1):
         low, high = parse_salary(rec["salary_raw"])
-        region = classify_region(rec["location_raw"], SOURCE_DEFAULT_REGION.get(source, "Khác"))
+        region = classify_region(rec["location_raw"], default_region[source])
         con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             job_id, source, external_id, rec["title"], rec["company"], classify_role(rec["title"]),
             classify_level(rec["title"]), region, rec["location_raw"], rec["work_type"], rec["salary_raw"],
@@ -99,7 +102,8 @@ def build():
 
     load_external(con)
     con.commit()
-    for table in ("jobs", "skills", "job_skills", "crawl_runs", "history_jobs", "vn_baseline_nov", "postings_desc"):
+    for table in ("sources", "jobs", "skills", "job_skills", "crawl_runs", "history_jobs", "vn_baseline_nov",
+                  "postings_desc"):
         print(f"  {table}: {con.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]:,} dòng")
     con.close()
     print("Xong:", DB_PATH)
