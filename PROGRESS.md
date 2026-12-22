@@ -26,6 +26,8 @@ Cập nhật lần cuối: 22/12/2026 (B).
 1. **Xếp nghề.**
    - Thêm mẫu tiếng Việt và vài mẫu tiếng Đức, Thụy Điển. Thêm nhóm mới **BA/Product**, nên giờ có 11 nhóm cộng "Khác".
    - Tỉ lệ `Khác` toàn bộ giảm từ 43,6% xuống 35,0%. Riêng VietnamWorks giảm từ 52,8% xuống 37,5%.
+   - **Đọc mô tả cho tin tiêu đề không rõ** (23/12): tin đang là `Khác` mà tiêu đề có chữ kỹ thuật (engineer, kỹ sư, chuyên viên, konsult…) thì đếm cụm từ trong 3.000 ký tự đầu của mô tả. Chỉ gán nghề khi nhóm đứng đầu có từ 4 lần khớp trở lên và gấp đôi nhóm đứng thứ hai. Thêm 304 tin có nghề, `Khác` giảm còn **33,0%**. Những tin này có `role_derived = 1`.
+   - Soát tay 80 tin đoán từ mô tả (2 mẫu ngẫu nhiên): khoảng **70% đúng nhóm, 86% đúng là tin IT**. Lỗi chủ yếu ở kỹ sư phần cứng, cơ khí (validation, yield, CATIA). Độ chính xác này thấp hơn xếp theo tiêu đề, nên báo cáo ghi riêng.
 2. **Đo độ chính xác trên mẫu gắn nhãn tay** gồm 235 tiêu đề, trong đó 80 tin VietnamWorks. Xem `tests/data/role_labels.csv`.
 
    | | Quy tắc cũ | Quy tắc mới |
@@ -48,7 +50,7 @@ Cập nhật lần cuối: 22/12/2026 (B).
    - 1.224 trên 17.472 tin (7%) là tin đăng lại hoặc trùng giữa các nguồn.
 6. **CRUD nguồn.** Bảng `sources` và các hàm trong `jobpulse/crud.py`.
 7. **Test.**
-   - Chạy `python -m unittest`: 56 test thường, thêm 11 test property-based nếu máy có Hypothesis.
+   - Chạy `python -m unittest`: 64 test thường, thêm 11 test property-based nếu máy có Hypothesis.
    - Test property-based cho phần đọc lương (cần Hypothesis, máy không có thì tự bỏ qua) đã tìm ra 2 lỗi làm `build_db.py` dừng giữa chừng. Cả hai đã sửa.
 
 **PR [#14](https://github.com/thanhnld0912/jobpulse/pull/14)** chỉ sửa `contract.py`, **cần cả 4 người duyệt**:
@@ -60,7 +62,7 @@ Cập nhật lần cuối: 22/12/2026 (B).
 ### Còn lại
 
 - [ ] Nhóm duyệt và gộp #13, #14. Sau đó mọi người `git pull` rồi `python build_db.py`.
-- [ ] Đọc mô tả công việc cho tin có tiêu đề không khớp quy tắc nào. Chỉ dùng cụm từ chắc chắn, và phải đo lại trên mẫu gắn nhãn.
+- [x] Đọc mô tả công việc cho tin có tiêu đề không khớp quy tắc nào (cột `role_derived`).
 - [ ] Slide và chương báo cáo phần B: từ dữ liệu thô đến database, tỉ lệ `Khác` trước và sau, độ chính xác trên mẫu, tin trùng, sơ đồ bảng.
 
 ## Cần để ý khi triển khai
@@ -69,6 +71,7 @@ Cập nhật lần cuối: 22/12/2026 (B).
 
 - **Sau khi gộp #13 và #14:** `git pull`, rồi chạy lại `python build_db.py`. Nhóm nghề, vùng và lương của nhiều tin sẽ thay đổi, nên mọi con số đã chụp trước đó phải tính lại.
 - **Đếm tin thì dùng `jobs_unique`, không dùng `jobs`.** View này có đủ cột như `jobs` nhưng đã bỏ tin trùng. Thường chỉ cần đổi tên bảng. Slide nhớ ghi "đếm theo tin không trùng".
+- **Cột `role_derived`** (có ở `jobs`, `vn_baseline_nov`, `postings_desc`): bằng 1 nghĩa là nghề được đoán từ mô tả, độ chính xác khoảng 70%. Phân tích cần chắc chắn thì lọc `role_derived = 0`. Cột thêm vào giữa bảng, nên ai dùng `SELECT *` rồi lấy cột theo số thứ tự thì sửa sang lấy theo tên cột.
 - **Danh sách nghề:** dùng `normalize.ROLE_NAMES` (12 tên, cuối là "Khác"). Không lấy từ `ROLES`, vì "AI/ML" có hai dòng mẫu.
 - **Danh sách vùng:** dùng `contract.REGIONS`. Có vùng mới "Châu Á" sau khi gộp #14. Đừng viết cứng danh sách nghề hay vùng.
 - **Lương:** cột `salary_*_vnd` là VND/tháng, tỉ giá chụp ngày `contract.RATES_DATE`. Báo cáo ghi rõ ngày này.
@@ -90,7 +93,7 @@ Cập nhật lần cuối: 22/12/2026 (B).
 - **Lương trung vị đang bỏ sót tin chỉ ghi một đầu.** `(min + max) / 2` ra NULL với các tin như "Tới 17tr", "Từ $700". Với VietnamWorks đây là **38 trên 183 tin có lương (21%)**. Nên dùng `COALESCE((min + max) / 2.0, min, max)`, hoặc ghi rõ hạn chế này trong báo cáo.
 - **Nhóm BA/Product mới không có trong `history_jobs`** (dữ liệu lịch sử tính sẵn theo 10 nhóm cũ). So với dữ liệu lịch sử thì bỏ nhóm này ra, hoặc chạy lại `tools/make_history.py`.
 - **Nhóm quá ít tin cho kết quả nhiễu:** bảng 3 ngày hiện tại có Mobile +231% nhưng chỉ dựa trên 11 tin. Nên kiểm tra lại ngưỡng `min_jobs`.
-- **`vn_baseline_nov`** cũng xếp nghề bằng `classify_role`, nên khi rebuild thì nghề của tin tháng 11 cũng đổi theo quy tắc mới. Hai tháng vẫn so được với nhau, nhưng con số tháng 11 đã chụp trước đó sẽ khác.
+- **`vn_baseline_nov`** cũng xếp nghề bằng cùng hàm với `jobs` (kể cả đọc mô tả), nên khi rebuild thì nghề của tin tháng 11 cũng đổi theo quy tắc mới. Hai tháng vẫn so được với nhau, nhưng con số tháng 11 đã chụp trước đó sẽ khác.
 - **Model lương:** sau khi gộp #14, khoảng 4.400 tin Singapore (SGD) có lương và chiếm phần lớn dữ liệu có lương. Nên đưa vùng hoặc nguồn vào làm đặc trưng, hoặc tách riêng tin Việt Nam, không thì model học lương Singapore. Báo MAE riêng cho tin Việt Nam.
 
 ### D: web

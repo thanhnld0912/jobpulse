@@ -34,7 +34,7 @@ ROLES = [
                 r"|\b(?:software |system |qa )?test(?:ing)? (?:engineer|analyst|lead|manager|specialist)|engineer in test"
                 r"|kiểm thử|kiểm định phần mềm|testare|testutvecklare|softwaretest"),
     ("Embedded", r"embedded|firmware|hardware (?:design|engineer|development)|(?-i:\bSoC\b)|\basic\b|\bfpga\b|\bpcba?\b|\bsi/pi\b|semiconductor"
-                 r"|nhúng|phần cứng|vi mạch|bán dẫn|hårdvara"),
+                 r"|nhúng|phần cứng|vi mạch|bán dẫn|hårdvara|inbyggda system"),
     ("Mobile", r"\bios\b|android|mobile (?:\w+ )?(?:engineer|developer|lead)|flutter|react native"),
     ("Web/Full-stack", r"full[- ]?stack|front[- ]?end|back[- ]?end|\bweb (?:developer|engineer|application)|\bphp\b|\.net\b"
                        r"|reactjs|node\.? ?js|laravel|ruby on rails|\brails\b|magento|wordpress|angular|\bvue\b|vue\.?js"
@@ -45,7 +45,7 @@ ROLES = [
                    r"|quản trị agile|kravanalytiker|produktägare|produktansvarig"),
     ("AI/ML", r"(?-i:\bAI\b)"),   # "AI" đứng riêng: chỉ khi tiêu đề không nói rõ chức năng khác ở trên
     ("IT Support/Network", r"(?-i:\bIT\b)|\bit[- ](?:systems?|support|specialist|technician|tekniker|infrastructure|operations)"
-                           r"|helpdesk|help desk|service desk|desktop (?:support|engineer)|1st line|first line|technical support"
+                           r"|helpdesk|help desk|service desk|desktop (?:support|engineer)|1st line|first line|technical support|support engineer"
                            r"|application support|\bitsm\b|\bmis\b|systems? (?:administrator|admin|engineer|analyst)|\bnetworking\b"
                            r"|network (?:\w+ )?(?:engineer|administrat\w*|admin|architect|specialist|services|operations|technician|consultant)"
                            r"|\bsysadmin\b|\bnoc\b|\bbts\b|telecoms? (?:\w+ )?(?:engineer|technician)|transmission engineer|\bran\b"
@@ -64,9 +64,9 @@ ROLES = [
 # khi đi sau chức danh ("Chuyên viên tuyển dụng").
 NOT_IT = (r"\bsales\b|go-to-market|\bgtm\b|commercial|außendienst|business develop|marketing|recruit|talent acquisition"
           r"|accountant|real estate|account (?:executive|director)|customer success|teacher|tutor|nurse"
-          r"|driver|guard|lawyer|attorney|counsel"
+          r"|driver|guard|lawyer|attorney|counsel|data entry|(?<!data )warehouse"
           r"|bán hàng|kinh doanh|(?:chuyên viên|nhân viên|trưởng phòng|trưởng nhóm|phụ trách|cán bộ|giám đốc) tuyển dụng"
-          r"|nhân sự|kế toán|bất động sản|giáo viên|tài xế|bảo vệ")
+          r"|nhân sự|kế toán|bất động sản|giáo viên|tài xế|bảo vệ|nhập liệu|kho vận")
 OTHER_ROLE = "Khác"
 # Tên các nhóm nghề, không trùng, theo thứ tự ưu tiên, cuối cùng là "Khác". Web/Admin dùng danh sách này làm bộ lọc
 # (đừng lấy từ ROLES vì "AI/ML" có hai dòng mẫu).
@@ -97,6 +97,46 @@ def classify_role(title):
         if rx.search(title):
             return name
     return OTHER_ROLE
+
+
+# ---- đọc mô tả khi tiêu đề không đủ
+# Tiêu đề có danh từ chỉ việc kỹ thuật nhưng không khớp nhóm nào ("Principal Engineer", "Tekniker", "Systemspecialist")
+# thì đếm các mẫu nghề trong mô tả. Không dùng cho tiêu đề không phải việc kỹ thuật ("Director", "Partner Manager"):
+# mô tả của công ty AI nhắc "AI" khắp nơi, kể cả tin tuyển nhân sự.
+_TECH_TITLE_RE = re.compile(r"engineer|engineering|developer|technician|tekniker|ingenjör|ingenieur|kỹ sư|kỹ thuật viên"
+                            r"|programmer|architect|administrat|konsult|consultant|specialist|chuyên viên", re.I)
+_BARE_AI, _BARE_IT = r"(?-i:\bAI\b)", r"(?-i:\bIT\b)|"   # chữ "AI"/"IT" đứng riêng: quá phổ biến trong mô tả
+_DESC_ROLE_RE = [(name, re.compile(p.replace(_BARE_IT, ""), re.I)) for name, p in ROLES if p != _BARE_AI]
+DESC_MIN_HITS = 4        # nghề đứng đầu phải khớp ít nhất chừng này lần trong mô tả
+DESC_DOMINANCE = 2       # và gấp ít nhất chừng này lần nghề đứng thứ hai
+DESC_CHARS = 3000        # chỉ đọc phần đầu mô tả
+
+
+def role_from_description(title, description):
+    """Nhóm nghề đoán từ mô tả, chỉ khi tiêu đề là việc kỹ thuật mà quy tắc tiêu đề xếp "Khác". Không đoán được: None.
+
+    Chấm tay 40 tin ngẫu nhiên (22/12/2026): 72,5% đúng nhóm, 87,5% đúng là việc IT, nên kết quả luôn đánh dấu là suy ra.
+    """
+    if classify_role(title) != OTHER_ROLE or _NOT_IT_RE.search(title or "") or not _TECH_TITLE_RE.search(title or ""):
+        return None
+    text = description[:DESC_CHARS] if isinstance(description, str) else ""
+    counts = sorted(((len(rx.findall(text)), name) for name, rx in _DESC_ROLE_RE), reverse=True)
+    (best, name), (second, _) = counts[0], counts[1]
+    return name if best >= DESC_MIN_HITS and best >= DESC_DOMINANCE * second else None
+
+
+def classify_role_full(title, description=None):
+    """(nhóm nghề, có_phải_suy_ra): theo tiêu đề; tiêu đề không đủ thì đọc thêm mô tả (suy_ra = True).
+
+    >>> classify_role_full("Backend Developer", "...")
+    ('Web/Full-stack', False)
+    >>> classify_role_full("Principal Engineer", "Kubernetes, Terraform. Our DevOps team runs cloud and SRE on-call.")
+    ('DevOps/Cloud', True)
+    """
+    role = classify_role(title)
+    if role == OTHER_ROLE and (guess := role_from_description(title, description)):
+        return guess, True
+    return role, False
 
 
 def classify_level(title):

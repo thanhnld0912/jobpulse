@@ -116,6 +116,37 @@ class RoleTest(unittest.TestCase):
         self.assertEqual(classify_role(None), "Khác")
 
 
+class RoleFromDescriptionTest(unittest.TestCase):
+    DEVOPS = "Kubernetes and Terraform daily. Our DevOps team runs cloud infra, CI/CD and SRE on-call. AWS."
+
+    def test_technical_title_in_khac_uses_description(self):
+        self.assertEqual(normalize.classify_role_full("Principal Engineer", self.DEVOPS), ("DevOps/Cloud", True))
+
+    def test_title_that_already_has_a_role_is_kept(self):
+        self.assertEqual(normalize.classify_role_full("QA Engineer", self.DEVOPS), ("QA/Test", False))
+
+    def test_non_technical_title_is_not_guessed(self):
+        # "Director" không phải chức danh kỹ thuật -> không đoán, dù mô tả nhắc DevOps nhiều
+        self.assertEqual(normalize.classify_role_full("Director", self.DEVOPS), ("Khác", False))
+
+    def test_not_it_title_is_never_guessed(self):
+        self.assertEqual(normalize.classify_role_full("Data Entry Specialist", self.DEVOPS), ("Khác", False))
+        self.assertEqual(normalize.classify_role_full("Warehouse Technician", self.DEVOPS), ("Khác", False))
+
+    def test_weak_or_mixed_description_stays_khac(self):
+        self.assertEqual(normalize.classify_role_full("Engineer", "We use AWS."), ("Khác", False))
+        mixed = "Kubernetes, Terraform, DevOps. Selenium, test automation, QA."
+        self.assertEqual(normalize.classify_role_full("Engineer", mixed), ("Khác", False))
+
+    def test_bare_it_or_ai_in_description_does_not_count(self):
+        text = "IT IT IT AI AI AI. Our IT department uses AI."
+        self.assertIsNone(normalize.role_from_description("Engineer", text))
+
+    def test_missing_description(self):
+        self.assertEqual(normalize.classify_role_full("Engineer", None), ("Khác", False))
+        self.assertEqual(normalize.classify_role_full("Engineer", ""), ("Khác", False))
+
+
 class LevelTest(unittest.TestCase):
     def test_vietnamese_levels(self):
         for title, level in [("CVCC Phát Triển Ứng Dụng", "Senior"), ("Chuyên Viên Cao Cấp Kiểm Soát", "Senior"),

@@ -16,14 +16,16 @@ from jobpulse import crud
 from jobpulse.contract import CRAWLED_DIR, DB_PATH, HISTORY_DIR, RUNS_LOG
 from jobpulse.external import load_external
 from jobpulse.normalize import (
-    SKILLS, classify_level, classify_region, classify_role, extract_skills, find_duplicates, parse_salary,
+    SKILLS, classify_level, classify_region, classify_role_full, extract_skills, find_duplicates, parse_salary,
 )
 
 SCHEMA = """
 CREATE TABLE jobs (
     id INTEGER PRIMARY KEY,
     source TEXT NOT NULL REFERENCES sources(name), external_id TEXT NOT NULL,
-    title TEXT NOT NULL, company TEXT, role TEXT NOT NULL, level TEXT NOT NULL,
+    title TEXT NOT NULL, company TEXT, role TEXT NOT NULL,
+    role_derived INTEGER NOT NULL DEFAULT 0,                           -- 1: nghề đoán từ mô tả vì tiêu đề không đủ
+    level TEXT NOT NULL,
     region TEXT NOT NULL, location_raw TEXT, work_type TEXT,
     salary_raw TEXT, salary_min_vnd INTEGER, salary_max_vnd INTEGER,   -- VND/tháng
     posted_date TEXT,
@@ -83,8 +85,9 @@ def build():
     for job_id, ((source, external_id), rec) in enumerate(latest.items(), 1):
         low, high = parse_salary(rec["salary_raw"])
         region = classify_region(rec["location_raw"], default_region[source])
-        con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, NULL)", (
-            job_id, source, external_id, rec["title"], rec["company"], classify_role(rec["title"]),
+        role, role_derived = classify_role_full(rec["title"], rec["description"])
+        con.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, NULL)", (
+            job_id, source, external_id, rec["title"], rec["company"], role, int(role_derived),
             classify_level(rec["title"]), region, rec["location_raw"], rec["work_type"], rec["salary_raw"],
             low, high, rec["posted_date"], *seen[(source, external_id)], rec["url"], rec["description"]))
         links += [(job_id, skill_ids[name]) for name in extract_skills(rec["description"])]
