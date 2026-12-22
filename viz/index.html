@@ -171,10 +171,11 @@ const press = (ids, on) => ids.forEach(id => document.getElementById(id).setAttr
 
 // Tóm tắt
 document.getElementById('kpis').innerHTML = DATA.summary.map(r => `
-  <div class="kpi" style="--c:${color(r.source)}"><b>${fmt(r.jobs)}</b>
+  <div class="kpi" style="--c:${color(r.source)}"><b>${fmt(r.unique)}</b>
   <span>${esc(name(r.source))} · ${r.salary_pct}% có lương</span>
+  <span>${r.jobs > r.unique ? fmt(r.jobs) + ' tin kể cả ' + fmt(r.jobs - r.unique) + ' tin trùng' : 'không có tin trùng'}</span>
   <span>đăng ${r.first ? dmy(r.first) + ' → ' + dmy(r.last) : 'không rõ ngày'}</span></div>`).join('');
-document.getElementById('gen').textContent = `Số liệu tạo lúc ${DATA.generated}.`;
+document.getElementById('gen').textContent = `Số liệu tạo lúc ${DATA.generated}. Mọi biểu đồ đếm tin không trùng: tin đăng lại và tin đăng ở nhiều nguồn chỉ tính một lần.`;
 document.getElementById('legend').innerHTML = sources.map(s => `<span style="--c:${color(s)}"><i></i>${esc(name(s))}</span>`).join('');
 
 // 1. Bản đồ
@@ -206,7 +207,7 @@ Chart.defaults.color = '#4a535b';
 const multi = document.getElementById('multi');
 multi.innerHTML = sources.filter(s => DATA.daily[s]).map(s => {
   const total = DATA.daily[s].reduce((a, [, n]) => a + n, 0);
-  return `<figure style="--c:${color(s)}"><figcaption>${esc(name(s))}<span>${fmt(total)} tin có ngày đăng</span></figcaption>
+  return `<figure style="--c:${color(s)}"><figcaption>${esc(name(s))}<span>${fmt(total)} tin không trùng có ngày đăng</span></figcaption>
     <div class="chart"><canvas id="d-${esc(s)}"></canvas></div></figure>`;
 }).join('');
 sources.filter(s => DATA.daily[s]).forEach(s => {

@@ -3,6 +3,9 @@
 Mọi hàm nhận một kết nối SQLite tới jobpulse.db và trả về list/dict thuần,
 nên web của D cũng gọi lại được mà không cần viết SQL.
 
+Đếm tin trên view `jobs_unique` (đã bỏ tin đăng lại và tin trùng giữa các nguồn, xem build_db.py), để tin
+đăng lại không làm biểu đồ tăng ảo. Riêng summary() đếm cả hai: số tin crawl được (kể cả trùng) và số tin không trùng.
+
     python -m jobpulse.source_stats    # in tóm tắt
 """
 import sqlite3
@@ -13,9 +16,13 @@ from itertools import combinations
 from jobpulse.contract import DB_PATH
 
 VN_REGIONS = ("Hà Nội", "TP.HCM", "Đà Nẵng", "Việt Nam khác")
-VN_SOURCES = ("vietnamworks",)   # Saramin là trang Hàn Quốc, không thêm ", Việt Nam"
+VN_SOURCES = ("vietnamworks",)   # nguồn Việt Nam: thêm ", Việt Nam" khi geocode
 # Địa điểm không đặt lên bản đồ được
-NOT_A_PLACE = {"", "remote", "quốc tế", "worldwide", "anywhere", "hybrid", "onsite", "global", "us only"}
+NOT_A_PLACE = {"", "remote", "quốc tế", "worldwide", "anywhere", "hybrid", "onsite", "global", "us only",
+               "overseas, singapore"}
+# MyCareersFuture ghi quận bưu chính "D01 Marina, Raffles Place, ..., Singapore": Nominatim không tìm được,
+# nên chỉ giữ tên khu đầu tiên ("Marina, Singapore"). "Islandwide" (toàn đảo) thì đặt ở Singapore.
+SG_DISTRICT = re.compile(r"^D\d\d\s+([^,]+),.*Singapore$")
 
 
 def connect(path=DB_PATH):
@@ -30,20 +37,23 @@ def _scope_sql(scope):
 
 
 def summary(con):
-    """Mỗi nguồn: số tin, tỉ lệ có lương, tỉ lệ có ngày đăng, ngày đăng sớm nhất và muộn nhất."""
+    """Mỗi nguồn: số tin crawl được (`jobs`, kể cả tin trùng), số tin không trùng (`unique`), tỉ lệ có lương,
+    tỉ lệ có ngày đăng, ngày đăng sớm nhất và muộn nhất. Các tỉ lệ tính trên tin không trùng."""
     rows = con.execute("""
-        SELECT source, COUNT(*), SUM(salary_min_vnd IS NOT NULL OR salary_max_vnd IS NOT NULL),
-               SUM(posted_date IS NOT NULL), MIN(posted_date), MAX(posted_date)
-        FROM jobs GROUP BY source ORDER BY COUNT(*) DESC""").fetchall()
-    return [{"source": s, "jobs": n, "salary_pct": round(100 * sal / n, 1), "date_pct": round(100 * dated / n, 1),
-             "first": first, "last": last} for s, n, sal, dated, first, last in rows]
+        SELECT source, COUNT(*), SUM(duplicate_of IS NULL),
+               SUM(duplicate_of IS NULL AND (salary_min_vnd IS NOT NULL OR salary_max_vnd IS NOT NULL)),
+               SUM(duplicate_of IS NULL AND posted_date IS NOT NULL), MIN(posted_date), MAX(posted_date)
+        FROM jobs GROUP BY source ORDER BY SUM(duplicate_of IS NULL) DESC""").fetchall()
+    return [{"source": s, "jobs": n, "unique": u, "salary_pct": round(100 * sal / u, 1) if u else 0.0,
+             "date_pct": round(100 * dated / u, 1) if u else 0.0, "first": first, "last": last}
+            for s, n, u, sal, dated, first, last in rows]
 
 
 def daily_posted(con):
-    """Số tin theo ngày đăng của từng nguồn: {nguồn: [[ngày, số tin], ...]}."""
+    """Số tin không trùng theo ngày đăng của từng nguồn: {nguồn: [[ngày, số tin], ...]}."""
     out = defaultdict(list)
     for source, day, n in con.execute("""
-            SELECT source, posted_date, COUNT(*) FROM jobs WHERE posted_date IS NOT NULL
+            SELECT source, posted_date, COUNT(*) FROM jobs_unique WHERE posted_date IS NOT NULL
             GROUP BY source, posted_date ORDER BY source, posted_date"""):
         out[source].append([day, n])
     return dict(out)
@@ -75,12 +85,15 @@ def places(con):
     Tin remote ("Remote - USA") được đặt ở nước mà công ty tuyển người.
     """
     counts = Counter()
-    for source, location, n in con.execute("SELECT source, location_raw, COUNT(*) FROM jobs GROUP BY 1, 2"):
+    for source, location, n in con.execute("SELECT source, location_raw, COUNT(*) FROM jobs_unique GROUP BY 1, 2"):
         location = re.sub(r"^remote\s*-\s*", "", location or "", flags=re.I)
         for part in location.split(";"):
             part = re.sub(r"\s*\(.*?\)", "", part).strip()
             if part.lower() in NOT_A_PLACE:
                 continue
+            part = SG_DISTRICT.sub(r"\1, Singapore", part)
+            if part.lower() == "islandwide, singapore":
+                part = "Singapore"
             query = f"{part}, Việt Nam" if source in VN_SOURCES and "việt nam" not in part.lower() else part
             counts[(query, source)] += n
     return counts
@@ -91,7 +104,7 @@ def _job_skills(con, scope):
     skills = defaultdict(set)
     for job_id, name in con.execute(f"""
             SELECT js.job_id, s.name FROM job_skills js JOIN skills s ON s.id = js.skill_id
-            JOIN jobs j ON j.id = js.job_id WHERE {where}""", args):
+            JOIN jobs_unique j ON j.id = js.job_id WHERE {where}""", args):
         skills[job_id].add(name)
     return skills
 
