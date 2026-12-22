@@ -1,0 +1,168 @@
+"""Test chuẩn hoá: nhóm nghề cho tin tiếng Việt, lương kiểu nước ngoài. Chạy: python -m unittest -v"""
+import doctest
+import unittest
+
+from jobpulse import normalize
+from jobpulse.normalize import classify_level, classify_region, classify_role, detect_currency, parse_salary
+
+# Tỉ giá cố định cho test, để test không đổi kết quả khi contract.py cập nhật tỉ giá
+RATES = {"VND": 1, "USD": 26_000, "EUR": 30_000, "GBP": 35_000, "SGD": 20_000, "SEK": 2_500, "CAD": 19_000}
+
+
+def load_tests(loader, tests, ignore):
+    tests.addTests(doctest.DocTestSuite(normalize))   # chạy luôn các ví dụ trong docstring
+    return tests
+
+
+class RoleTest(unittest.TestCase):
+    def check(self, cases):
+        for title, role in cases:
+            with self.subTest(title=title):
+                self.assertEqual(classify_role(title), role)
+
+    def test_vietnamese_titles(self):
+        self.check([
+            ("Chuyên Viên An Ninh Thông Tin", "Security"),
+            ("Kỹ Sư An Ninh Thông Tin", "Security"),
+            ("Chuyên viên cao cấp Bảo mật dữ liệu - Khối Dữ liệu", "Security"),
+            ("Kỹ Sư Hệ Thống Mạng (Thu Nhập: Từ 250 Triệu 400 Triệu/Năm)", "IT Support/Network"),
+            ("Kỹ Sư Network", "IT Support/Network"),
+            ("Kỹ Sư Hệ Thống Máy Chủ & Trung Tâm Dữ Liệu", "IT Support/Network"),
+            ("[Hà Nội] Chuyên Viên Hệ Thống Thông Tin Quản Lý - MIS", "IT Support/Network"),
+            ("Nhân Viên Kỹ Thuật BTS (Viễn Thông)", "IT Support/Network"),
+            ("Kỹ Sư Quản Trị Hạ Tầng", "DevOps/Cloud"),
+            ("SI ENGINEER (Kỹ sư cấp cao triển khai hạ tầng CNTT)", "DevOps/Cloud"),
+            ("Chuyên viên Quản lý chất lượng dữ liệu", "Data"),
+            ("Trưởng Nhóm Phân Tích Nghiệp Vụ Dữ Liệu", "Data"),
+            ("CV/CVC Phát Triển Ứng Dụng", "Software"),
+            ("Kỹ Sư Phát Triển Hệ Thống Thanh Toán", "Software"),
+            ("Kiến Trúc Sư Giải Pháp (SA)", "Software"),
+            ("Chuyên Viên SAP FICO", "Software"),
+            ("Trưởng Phòng Phần Cứng Điện Tử Thị Giác", "Embedded"),
+            ("Lập trình viên nhúng C/C++", "Embedded"),
+            ("Kỹ sư kiểm thử phần mềm", "QA/Test"),
+            ("Kỹ sư trí tuệ nhân tạo", "AI/ML"),
+        ])
+
+    def test_recruiting_verb_is_not_hr(self):
+        # "Tuyển dụng ..." ở đầu là động từ, không phải nghề tuyển dụng
+        self.check([("Tuyển Dụng Lập Trình Viên Java", "Software"),
+                    ("Chuyên Viên Tuyển Dụng IT", "Khác")])
+
+    def test_non_it_stays_other(self):
+        self.check([
+            ("Kế Toán Trưởng", "Khác"),
+            ("Chuyên Viên Kinh Doanh Sản Phẩm và Giải Pháp Cntt/Ai", "Khác"),
+            ("Trưởng Phòng Marketing", "Khác"),
+            ("An Ninh Vật Lý Và Quản Lý Tài Sản Mang Ra Vào", "Khác"),
+            ("Kỹ sư hạ tầng giao thông", "Khác"),
+            ("Account Executive", "Khác"),
+            ("Senior Electrical Design Engineer (Data Center)", "Khác"),
+        ])
+
+    def test_foreign_titles(self):
+        self.check([
+            ("SOC Analyst", "Security"),
+            ("SoC Digital Design Engineer, Multimedia Lab", "Embedded"),
+            ("Systemutvecklare", "Software"),
+            ("Testare", "QA/Test"),
+            ("Systemadministratör", "IT Support/Network"),
+            ("SAP ABAP Entwickler (m/w/d)", "Software"),
+            ("Mechanikentwickler Tool- und Handhabungssysteme (m/w/d)", "Khác"),
+            ("Middle/ Senior Ruby On Rails - Hybrid working", "Web/Full-stack"),
+            ("Forward Deployed Engineer", "Software"),
+            ("Software Engineer, Backend", "Web/Full-stack"),   # quy tắc cũ vẫn giữ
+        ])
+
+    def test_not_a_string(self):
+        self.assertEqual(classify_role(None), "Khác")
+
+
+class LevelTest(unittest.TestCase):
+    def test_vietnamese_levels(self):
+        for title, level in [("CVCC Phát Triển Ứng Dụng", "Senior"), ("Chuyên Viên Cao Cấp Kiểm Soát", "Senior"),
+                             ("Phó Phòng Thanh Toán Điện Tử", "Manager+"), ("Trưởng Bộ Phận IT", "Manager+"),
+                             ("Kiến Trúc Sư Giải Pháp", "Lead/Staff"), ("Lập trình viên", "Không ghi rõ")]:
+            with self.subTest(title=title):
+                self.assertEqual(classify_level(title), level)
+
+
+class RegionTest(unittest.TestCase):
+    def test_local_place_names(self):
+        for location, region in [("Malmö, Skåne län, Sverige", "Châu Âu"), ("SF / NYC", "Mỹ"),
+                                 ("Quận 1, Hồ Chí Minh", "TP.HCM"), (None, "Khác")]:
+            with self.subTest(location=location):
+                self.assertEqual(classify_region(location), region)
+
+
+class CurrencyTest(unittest.TestCase):
+    def test_detect(self):
+        for text, code in [("4000 - 6000 sgd/monthly", "SGD"), ("s$5,000", "SGD"), ("ca$130k-ca$240k", "CAD"),
+                           ("$185k (sf), ca$170k (toronto)", "USD"), ("r$ 30,000", "BRL"), ("€60k", "EUR"),
+                           ("18tr-25tr ₫/tháng", "VND"), ("$ 18tr-25tr", "VND"), ("220k–300k", None)]:
+            with self.subTest(text=text):
+                self.assertEqual(detect_currency(text), code)
+
+
+class SalaryTest(unittest.TestCase):
+    def check(self, cases):
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(parse_salary(text, RATES), expected)
+
+    def test_vietnamese_formats_unchanged(self):
+        self.check([
+            ("10tr-12tr ₫/tháng", (10_000_000, 12_000_000)),
+            ("Tới 17tr ₫/tháng", (None, 17_000_000)),
+            ("Từ $ 700 /tháng", (18_200_000, None)),
+            ("$ 1,000-2,000 /tháng", (26_000_000, 52_000_000)),
+            ("20 - 30 triệu", (20_000_000, 30_000_000)),
+            ("Từ 250 Triệu 400 Triệu/Năm", (20_833_333, 33_333_333)),
+            ("Thỏa thuận", (None, None)),
+            (None, (None, None)),
+        ])
+
+    def test_iso_code_and_period(self):
+        self.check([
+            ("4000 - 6000 SGD/monthly", (80_000_000, 120_000_000)),        # MyCareersFuture
+            ("120000 - 144000 USD/annual", (260_000_000, 312_000_000)),    # Himalayas
+            ("60000 - 72000 EUR/yearly", (150_000_000, 180_000_000)),      # Jobicy
+            ("120000 - 120000 CAD/yearly", (190_000_000, 190_000_000)),
+            ("480000 - 600000 SEK/annual", (100_000_000, 125_000_000)),
+            ("$14 - $20/hour", (64_064_000, 91_520_000)),
+            ("500 - 500 USD/daily", (286_000_000, 286_000_000)),
+            ("2400 - 2400 USD/weekly", (270_400_000, 270_400_000)),
+        ])
+
+    def test_symbol_prefixes(self):
+        self.check([("S$6,000/month", (120_000_000, 120_000_000)),
+                    ("CA$130K-CA$240K + equity", (205_833_333, 380_000_000)),
+                    ("£70k + share options", (204_166_667, 204_166_667))])
+
+    def test_currency_without_rate_is_unknown(self):
+        # Thiếu tỉ giá thì trả None, không đọc nhầm thành VND
+        self.check([("900000 - 1100000 MXN/annual", (None, None)),
+                    ("Equity + R$ 30,000 (~US$ 5,280) contest prize", (None, None))])
+
+    def test_hn_who_is_hiring_quirks(self):
+        self.check([
+            ("220K–300K", (476_666_667, 650_000_000)),                              # không ghi đơn vị: USD/năm
+            ("$76k-98k / $22-27/h / $38-54/h", (164_666_667, 212_333_333)),          # chỉ đọc phương án đầu
+            ("US: $20/hr + equity; India: USD 1,500/month", (91_520_000, 91_520_000)),
+            ("3-month contract, $3,000-6,000/month", (78_000_000, 156_000_000)),     # bỏ "3-month"
+            ("$120k USD + 10% equity (+ grow over time)", (260_000_000, 260_000_000)),
+            ("$150k + 401k", (325_000_000, 325_000_000)),
+            ("Visa + €10k Signing Bonus", (None, None)),                             # tiền thưởng không phải lương
+            ("up to ~ $500k", (None, 1_083_333_333)),
+        ])
+
+    def test_out_of_range_is_rejected(self):
+        self.check([("1 - 1 SGD/monthly", (None, None)), ("6000 - 500000 SGD/monthly", (None, None)),
+                    ("500000 - 860000 USD/annual", (None, None))])
+
+    def test_default_rates_come_from_contract(self):
+        self.assertEqual(parse_salary("$80k - $100k"), (173_333_333, 216_666_667))
+
+
+if __name__ == "__main__":
+    unittest.main()
