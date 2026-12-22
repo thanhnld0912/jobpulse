@@ -37,7 +37,19 @@ SOURCE_DEFAULT_REGION = {
     "vietnamworks": "Việt Nam khác",
     "arbeitnow": "Châu Âu",
     "remotive": "Remote",
+    "remoteok": "Remote",
+    "jobicy": "Remote",
+    "himalayas": "Remote",
+    "jobtech": "Châu Âu",          # Thụy Điển
+    "mycareersfuture": "Khác",     # Singapore, chưa có vùng riêng
+    "hnhiring": "Khác",            # nhiều nước, phần lớn ở Mỹ nhưng tin không ghi thì không đoán
 }
 
 # Tỉ giá ước lượng để quy mọi mức lương về VND/tháng. Cập nhật nếu cần.
-RATES_TO_VND = {"VND": 1, "USD": 26_000, "EUR": 30_000, "GBP": 35_000}
+# Mã nào chưa có ở đây thì normalize.parse_salary bỏ qua lương đó (trả None), không đoán.
+RATES_TO_VND = {
+    "VND": 1, "USD": 26_000, "EUR": 30_000, "GBP": 35_000,
+    "SGD": 20_000,   # MyCareersFuture
+    "SEK": 2_700,    # JobTech
+    "CAD": 19_000, "AUD": 17_000, "CHF": 32_000, "PLN": 7_000, "INR": 300,   # Himalayas, Jobicy, HN
+}
