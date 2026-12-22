@@ -3,7 +3,9 @@ import doctest
 import unittest
 
 from jobpulse import normalize
-from jobpulse.normalize import classify_level, classify_region, classify_role, detect_currency, parse_salary
+from jobpulse.normalize import (
+    classify_level, classify_region, classify_role, detect_currency, parse_salary, region_from_country,
+)
 
 # Tỉ giá cố định cho test, để test không đổi kết quả khi contract.py cập nhật tỉ giá
 RATES = {"VND": 1, "USD": 26_000, "EUR": 30_000, "GBP": 35_000, "SGD": 20_000, "SEK": 2_500, "CAD": 19_000}
@@ -42,6 +44,21 @@ class RoleTest(unittest.TestCase):
             ("Lập trình viên nhúng C/C++", "Embedded"),
             ("Kỹ sư kiểm thử phần mềm", "QA/Test"),
             ("Kỹ sư trí tuệ nhân tạo", "AI/ML"),
+        ])
+
+    def test_ba_product(self):
+        self.check([
+            ("Chuyên Viên Phân Tích Nghiệp Vụ (BA)", "BA/Product"),
+            ("Viettel VTS Tuyển BA Lead (Business Analyst Lead), Lương 35–60M", "BA/Product"),
+            ("PO (Product Owner) Kết Nối Đối Tác Fintech", "BA/Product"),
+            ("CVCC/CVC Scrum Master/ Senior Scrum Master", "BA/Product"),
+            ("BUSINESS ANALYST (ServiceNow)", "BA/Product"),
+            ("Senior Product Manager, Software", "BA/Product"),
+            ("Kravanalytiker", "BA/Product"),
+            ("Product Manager* – Artificial Intelligence", "AI/ML"),        # AI/ML vẫn đứng đầu
+            ("Senior Product Marketing Manager", "Khác"),                   # marketing không phải IT
+            ("Chuyên viên Phân tích kinh doanh (Senior)", "Khác"),
+            ("Brand Manager (Quản Lý Nhãn Hàng)", "Khác"),
         ])
 
     def test_recruiting_verb_is_not_hr(self):
@@ -90,9 +107,15 @@ class LevelTest(unittest.TestCase):
 class RegionTest(unittest.TestCase):
     def test_local_place_names(self):
         for location, region in [("Malmö, Skåne län, Sverige", "Châu Âu"), ("SF / NYC", "Mỹ"),
-                                 ("Quận 1, Hồ Chí Minh", "TP.HCM"), (None, "Khác")]:
+                                 ("Quận 1, Hồ Chí Minh", "TP.HCM"), (None, "Khác"),
+                                 ("Islandwide, Singapore", "Châu Á"), ("Zirakpur, India; Full-time", "Châu Á"),
+                                 ("Hong Kong; Full Time; Visa", "Châu Á")]:
             with self.subTest(location=location):
                 self.assertEqual(classify_region(location), region)
+
+    def test_country_codes(self):
+        self.assertEqual([region_from_country(c) for c in ("SG", "JP", "DE", "US", "BR")],
+                         ["Châu Á", "Châu Á", "Châu Âu", "Mỹ", "Khác"])
 
 
 class CurrencyTest(unittest.TestCase):

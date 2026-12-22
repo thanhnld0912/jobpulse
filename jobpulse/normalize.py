@@ -9,7 +9,8 @@ from jobpulse.contract import RATES_TO_VND
 # ---------------------------------------------------------------- nhóm nghề
 # Thứ tự quan trọng: lấy nhóm đầu tiên khớp với tiêu đề (Security đứng trước Data: "Bảo mật dữ liệu" là Security).
 # Mỗi nhóm gồm: mẫu tiếng Anh, mẫu tiếng Việt, rồi vài từ tiếng Đức/Thụy Điển/Pháp (Arbeitnow, JobTech).
-# Chỉ dùng đúng 10 nhóm này vì history_jobs đã tính sẵn theo chúng; thêm nhóm mới thì phải tạo lại dữ liệu lịch sử.
+# history_jobs đã tính sẵn theo 10 nhóm (chưa có BA/Product): so sánh với dữ liệu lịch sử thì bỏ nhóm BA/Product,
+# hoặc tạo lại dữ liệu lịch sử bằng tools/make_history.py.
 ROLES = [
     ("AI/ML", r"machine learning|\bml\b|mlops|(?-i:\bAI\b)|computer vision|vision computer|deep learning|\bllms?\b|\bnlp\b"
               r"|artificial intelligence|\bagentic\b|gen ?ai\b"
@@ -35,6 +36,10 @@ ROLES = [
     ("Web/Full-stack", r"full[- ]?stack|front[- ]?end|back[- ]?end|\bweb (?:developer|engineer|application)|\bphp\b|\.net\b"
                        r"|reactjs|node\.?js|laravel|ruby on rails|\brails\b|magento|wordpress|angular|vue\.?js"
                        r"|webentwickl|webb?utveckl"),
+    # BA/Product đứng trước IT Support và Software: "Business Analyst (ServiceNow)", "Product Owner, Workday" là BA/Product
+    ("BA/Product", r"business analy|(?-i:\bBA\b|\bPO\b)|product owner|product manager|head of product|scrum master|agile coach"
+                   r"|requirements? analyst|phân tích nghiệp vụ|phân tích yêu cầu|quản lý sản phẩm (?:số|công nghệ)"
+                   r"|quản trị agile|kravanalytiker|produktägare|produktansvarig"),
     ("IT Support/Network", r"(?-i:\bIT\b)|\bit[- ](?:systems?|support|specialist|technician|tekniker|infrastructure|operations)"
                            r"|helpdesk|help desk|service desk|desktop (?:support|engineer)|1st line|first line|technical support"
                            r"|application support|\bitsm\b|\bmis\b|systems? (?:administrator|admin|engineer|analyst)|\bnetworking\b"
@@ -96,6 +101,7 @@ def classify_level(title):
 
 
 # ---------------------------------------------------------------- vùng
+ASIA = "Châu Á"
 _REGION_RULES = [
     ("Remote", r"\bremote\b|anywhere|worldwide|từ xa"),
     ("Hà Nội", r"hà nội|ha noi|hanoi"),
@@ -109,6 +115,9 @@ _REGION_RULES = [
                 r"|switzerland|vienna|wien|austria|madrid|barcelona|spain|lisbon|portugal|dublin|ireland|warsaw|poland"
                 r"|prague|stockholm|sweden|copenhagen|denmark|oslo|norway|helsinki|finland|brussels|belgium|milan|rome|italy"
                 r"|sverige|göteborg|malmö|schweiz|österreich|nederland|danmark|norge|suomi|españa|polska"),
+    (ASIA, r"singapore|japan|tokyo|osaka|korea|seoul|china|beijing|shanghai|shenzhen|hong kong|taiwan|taipei|india\b"
+           r"|bangalore|bengaluru|mumbai|hyderabad|pune|delhi|thailand|bangkok|malaysia|kuala lumpur|indonesia|jakarta"
+           r"|philippines|manila|cambodia|phnom penh"),
 ]
 _REGION_RE = [(name, re.compile(p, re.I)) for name, p in _REGION_RULES]
 
@@ -346,6 +355,7 @@ def level_from_experience(years):
 
 
 EUROPE_CODES = set("AT BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MT NL NO PL PT RO SE SI SK".split())
+ASIA_CODES = set("SG JP KR CN HK TW IN TH MY ID PH KH LA MM BD PK LK".split())
 
 
 def region_from_country(code, city=None):
@@ -355,4 +365,6 @@ def region_from_country(code, city=None):
         return "Châu Âu"
     if code == "VN":
         return classify_region(city, "Việt Nam khác")
+    if code in ASIA_CODES:
+        return ASIA
     return "Khác"
