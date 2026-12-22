@@ -29,7 +29,7 @@ RECORD_FIELDS = (
 
 WORK_TYPES = ("remote", "hybrid", "onsite")
 
-REGIONS = ("Hà Nội", "TP.HCM", "Đà Nẵng", "Việt Nam khác", "Châu Âu", "Mỹ", "Remote", "Khác")
+REGIONS = ("Hà Nội", "TP.HCM", "Đà Nẵng", "Việt Nam khác", "Châu Âu", "Mỹ", "Châu Á", "Remote", "Khác")
 
 # Vùng mặc định khi không đọc được địa điểm
 SOURCE_DEFAULT_REGION = {
@@ -41,7 +41,7 @@ SOURCE_DEFAULT_REGION = {
     "jobicy": "Remote",
     "himalayas": "Remote",
     "jobtech": "Châu Âu",          # Thụy Điển
-    "mycareersfuture": "Khác",     # Singapore, chưa có vùng riêng
+    "mycareersfuture": "Châu Á",   # Singapore
     "hnhiring": "Khác",            # nhiều nước, phần lớn ở Mỹ nhưng tin không ghi thì không đoán
 }
 
