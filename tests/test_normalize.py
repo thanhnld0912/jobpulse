@@ -107,6 +107,11 @@ class RoleTest(unittest.TestCase):
             ("Head of Enterprise AI Governance", "AI/ML"),     # không nói chức năng khác: vẫn là AI/ML
         ])
 
+    def test_role_names_unique_and_end_with_other(self):
+        self.assertEqual(len(normalize.ROLE_NAMES), len(set(normalize.ROLE_NAMES)))
+        self.assertEqual(normalize.ROLE_NAMES[-1], "Khác")
+        self.assertEqual(len(normalize.ROLE_NAMES), 12)
+
     def test_not_a_string(self):
         self.assertEqual(classify_role(None), "Khác")
 
@@ -194,6 +199,10 @@ class SalaryTest(unittest.TestCase):
             ("Visa + €10k Signing Bonus", (None, None)),                             # tiền thưởng không phải lương
             ("up to ~ $500k", (None, 1_083_333_333)),
         ])
+
+    def test_odd_strings_found_by_hypothesis_do_not_crash(self):
+        # Hai chuỗi này từng làm parse_salary báo lỗi (và làm build_db.py dừng), do tests/test_salary_properties.py tìm ra
+        self.check([("0,0,0", (None, None)), ("$upto0", (None, None)), ("1,2,3 triệu", (123_000_000, 123_000_000))])
 
     def test_out_of_range_is_rejected(self):
         self.check([("1 - 1 SGD/monthly", (None, None)), ("6000 - 500000 SGD/monthly", (None, None)),

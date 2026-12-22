@@ -19,7 +19,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from jobpulse.normalize import OTHER_ROLE, ROLES, classify_role
+from jobpulse.normalize import OTHER_ROLE, ROLE_NAMES, classify_role
 
 LABELS_FILE = Path(__file__).parent / "data" / "role_labels.csv"
 # Đo ngày 22/12/2026: 73,6% với quy tắc trên main, 85,5% sau khi thêm quy tắc tiếng Việt (chưa nhìn mẫu này),
@@ -43,7 +43,7 @@ def evaluate(classify=classify_role, rows=None):
         predicted[pred] += 1
         tp[gold] += gold == pred
     per_class = {}
-    for name in [n for n, _ in ROLES] + [OTHER_ROLE]:
+    for name in ROLE_NAMES:
         if actual[name] or predicted[name]:
             per_class[name] = (tp[name] / predicted[name] if predicted[name] else None,
                                tp[name] / actual[name] if actual[name] else None, actual[name])
@@ -72,7 +72,7 @@ def print_report(result, title="classify_role"):
 
 class RoleLabelsTest(unittest.TestCase):
     def test_labels_use_known_roles(self):
-        known = {n for n, _ in ROLES} | {OTHER_ROLE}
+        known = set(ROLE_NAMES)
         self.assertEqual({r["label"] for r in load_labels()} - known, set())
 
     def test_accuracy_does_not_drop(self):

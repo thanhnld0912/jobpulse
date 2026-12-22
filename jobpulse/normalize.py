@@ -68,6 +68,9 @@ NOT_IT = (r"\bsales\b|go-to-market|\bgtm\b|commercial|außendienst|business deve
           r"|bán hàng|kinh doanh|(?:chuyên viên|nhân viên|trưởng phòng|trưởng nhóm|phụ trách|cán bộ|giám đốc) tuyển dụng"
           r"|nhân sự|kế toán|bất động sản|giáo viên|tài xế|bảo vệ")
 OTHER_ROLE = "Khác"
+# Tên các nhóm nghề, không trùng, theo thứ tự ưu tiên, cuối cùng là "Khác". Web/Admin dùng danh sách này làm bộ lọc
+# (đừng lấy từ ROLES vì "AI/ML" có hai dòng mẫu).
+ROLE_NAMES = tuple(dict.fromkeys(name for name, _ in ROLES)) + (OTHER_ROLE,)
 
 LEVELS = [
     ("Intern", r"\bintern(?:ship)?\b|thực tập|co-op|trainee"),
@@ -164,8 +167,8 @@ _PERIODS = (   # (mẫu, hệ số nhân để ra lương tháng)
 
 
 def _to_number(text):
-    """'12.000.000' -> 12000000, '1,300' -> 1300, '1,5' -> 1.5"""
-    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", text):
+    """'12.000.000' -> 12000000, '1,300' -> 1300, '1,5' -> 1.5, '1,2,3' -> 123 (nhiều dấu lạ: coi là dấu nghìn)"""
+    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", text) or len(re.findall(r"[.,]", text)) > 1:
         return float(re.sub(r"[.,]", "", text))
     return float(text.replace(",", "."))
 
@@ -237,7 +240,7 @@ def parse_salary(text, rates=None):
         low = high = values[0]
 
     # Quy về theo tháng: ưu tiên đơn vị ghi trong chuỗi, không có thì đoán theo độ lớn
-    reference = high or low
+    reference = high if high is not None else low
     factor = next((f for pattern, f in _PERIODS if re.search(pattern, t)), None)
     if factor is None:
         if currency != "VND" and reference >= 15_000:   # lương năm kiểu Mỹ/Âu
