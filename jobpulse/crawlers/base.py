@@ -30,6 +30,9 @@ class BaseCrawler:
     name = "base"
     user_agent = "JobPulse/0.1 (student project, non-commercial)"
     delay = 3.0        # giây nghỉ giữa 2 request
+    # True: lỗi giữa chừng thì vẫn giữ các trang đã đọc được. Chỉ bật cho nguồn sắp tin mới nhất trước,
+    # vì khi đó phần lấy được là tin mới nhất, còn tin cũ hơn đã có trong file của các ngày trước.
+    keep_partial = False
     retries = 5        # máy chủ bận (429, 5xx) thường hết sau vài chục giây: chờ 6, 12, 24, 48 giây rồi thử lại
 
     def __init__(self, max_pages=10):
@@ -113,19 +116,23 @@ class BaseCrawler:
         except Exception as exc:   # vẫn ghi nhật ký rồi báo lỗi tiếp
             error = f"{type(exc).__name__}: {exc}"
 
-        # Lỗi giữa chừng thì không ghi đè file: thiếu tin sẽ bị hiểu nhầm là tin đã đóng
-        if records and error is None:
-            out = CRAWLED_DIR / self.name / f"{self.started_at[:10]}.jsonl.gz"
+        out = CRAWLED_DIR / self.name / f"{self.started_at[:10]}.jsonl.gz"
+        # Lỗi giữa chừng thì không ghi file: thiếu tin sẽ bị hiểu nhầm là tin đã đóng. Trừ nguồn keep_partial,
+        # và cả khi đó cũng không ghi đè một file đầy đủ đã crawl trước đó trong ngày.
+        partial = error is not None and self.keep_partial and records and not out.exists()
+        if records and (error is None or partial):
             out.parent.mkdir(parents=True, exist_ok=True)
             with gzip.open(out, "wt", encoding="utf-8") as f:
                 for rec in records.values():
                     f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        self._log(len(records), error)
-        if error:
+        self._log(len(records), error, "partial" if partial else None)
+        if error and not partial:
             raise RuntimeError(error)
+        if partial:
+            print(f"{self.name}: lỗi giữa chừng, giữ {len(records)} tin đã đọc được ({error})")
         return len(records)
 
-    def _log(self, count, error):
+    def _log(self, count, error, status=None):
         RUNS_LOG.parent.mkdir(parents=True, exist_ok=True)
         new_file = not RUNS_LOG.exists()
         with open(RUNS_LOG, "a", newline="", encoding="utf-8") as f:
@@ -133,4 +140,4 @@ class BaseCrawler:
             if new_file:
                 writer.writerow(["source", "started_at", "finished_at", "jobs", "status", "error"])
             finished = datetime.now().astimezone().isoformat(timespec="seconds")
-            writer.writerow([self.name, self.started_at, finished, count, "error" if error else "ok", error or ""])
+            writer.writerow([self.name, self.started_at, finished, count, status or ("error" if error else "ok"), error or ""])
