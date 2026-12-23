@@ -11,6 +11,7 @@ PAGE = 100
 class MyCareersFutureCrawler(BaseCrawler):
     name = "mycareersfuture"
     api = "https://api.mycareersfuture.gov.sg/v2/jobs"
+    keep_partial = True   # API hay trả 503 ở các trang sau; tin sắp mới nhất trước nên giữ phần đã đọc
 
     def crawl(self):
         for page in range(self.max_pages):
