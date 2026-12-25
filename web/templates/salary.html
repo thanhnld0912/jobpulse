@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Đoán lương – JobPulse{% endblock %}
+{% block content %}
+<section class="band panel"><div class="in">
+  <h1>Đoán lương từ tiêu đề tin</h1>
+  <p class="lead">Model hồi quy Ridge học từ tin có ghi lương. Kết quả là ước lượng, không phải mức lương thật của một công ty.</p>
+  {% if live %}
+  <form class="filter" method="get">
+    <label>Tiêu đề tin<input name="title" value="{{ title }}" placeholder="Senior Data Engineer" maxlength="120" size="34" required></label>
+    <label>Thị trường<select name="dataset"><option value="history">Mỹ (USD/năm)</option><option value="vn"{% if dataset == 'vn' %} selected{% endif %}>Hà Nội (VND/tháng)</option></select></label>
+    <button>Đoán lương</button>
+  </form>
+  {% if prediction %}
+  <p class="result" style="margin-top:22px">{{ prediction.salary|money(prediction.unit) }} <small style="font-size:16px;font-weight:500">{{ prediction.unit }}</small></p>
+  <p>Khoảng sai thường gặp: {{ prediction.low|money(prediction.unit) }} đến {{ prediction.high|money(prediction.unit) }}. Xếp vào nghề {{ prediction.role }}, cấp bậc: {{ prediction.level }}.</p>
+  {% if prediction.role == 'Khác' %}<p class="how">Tiêu đề này không khớp nghề IT nào nên kết quả kém tin cậy.</p>{% endif %}
+  {% endif %}
+  {% else %}<p class="how">Bản trên mạng chỉ hiện kết quả tính sẵn. Muốn nhập tiêu đề bất kỳ thì chạy web ở máy.</p>{% endif %}
+</div></section>
+{% for key, name in [('history', 'Dữ liệu lịch sử, chủ yếu ở Mỹ'), ('vn', 'Tin Việt Nam')] %}{% set r = s[key] %}{% if r %}
+<section class="band{% if loop.index == 2 %} panel{% endif %}"><div class="in">
+  <h2>Model sai bao nhiêu? {{ name }}</h2>
+  <div class="kpis">
+    <div class="kpi"><b>{{ r.mae|money(r.unit) }}</b><span>sai trung bình (MAE), {{ r.unit }}</span></div>
+    <div class="kpi"><b>{{ r.mae_baseline|money(r.unit) }}</b><span>MAE nếu chỉ đoán bằng lương trung vị của nghề</span></div>
+    <div class="kpi"><b>{{ r.within_20pct|pct(0) }}</b><span>tin đoán lệch không quá 20%</span></div>
+    <div class="kpi"><b>{{ r.jobs|int }}</b><span>tin có lương, {{ r.method }}</span></div>
+  </div>
+  {% set max = [r.by_role|map(attribute='mae')|max, r.by_role|map(attribute='mae_baseline')|max]|max %}
+  <div class="legend"><span style="--c:var(--past)"><i></i>Đoán bằng trung vị</span><span style="--c:var(--blue)"><i></i>Model</span></div>
+  <div class="scroll"><table><thead><tr><th>Nghề</th><th class="wide">MAE, ngắn hơn là tốt hơn</th><th class="n">Trung vị</th><th class="n">Model</th><th class="n">Số tin thử</th></tr></thead>
+  <tbody>{% for x in r.by_role %}<tr><td>{{ x.role }}</td><td><div class="bar past" style="width:{{ (100 * x.mae_baseline / max)|round(1) }}%"></div><div class="bar" style="width:{{ (100 * x.mae / max)|round(1) }}%"></div></td><td class="n">{{ x.mae_baseline|money(r.unit) }}</td><td class="n">{{ x.mae|money(r.unit) }}</td><td class="n">{{ x.jobs|int }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if key == 'vn' %}<p class="how">Chỉ có {{ r.jobs|int }} tin Việt Nam ghi lương, nên số liệu từng nghề rất dễ dao động.</p>{% endif %}
+</div></section>
+{% endif %}{% endfor %}
+{% if s.examples %}
+<section class="band"><div class="in two">
+  <div><h2>Ví dụ ở Mỹ</h2><div class="scroll"><table><thead><tr><th>Tiêu đề</th><th class="n">Đoán</th><th class="n">Khoảng sai</th></tr></thead><tbody>{% for e in s.examples %}<tr><td>{{ e.title }}</td><td class="n">{{ e.salary|money(e.unit) }}</td><td class="n">{{ e.low|money(e.unit) }} – {{ e.high|money(e.unit) }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div><h2>Từ trong tiêu đề ảnh hưởng tới lương</h2>
+  {% set rows = s.words.up + s.words.down|reverse|list %}{% set max = rows|map(attribute='effect')|map('abs')|max %}
+  <div class="scroll"><table><thead><tr><th>Từ</th><th class="wide">Thấp hơn / cao hơn</th><th class="n">Ảnh hưởng</th></tr></thead><tbody>{% for w in rows %}<tr><td>{{ w.word }}</td><td>{{ m.diverging(w.effect, max) }}</td><td class="n">{{ w.effect|change }}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="how">Khi các yếu tố khác giữ nguyên.</p></div>
+</div></section>
+{% endif %}
+{% endblock %}

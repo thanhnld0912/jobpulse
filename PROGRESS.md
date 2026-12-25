@@ -12,9 +12,9 @@ Cập nhật lần cuối: 22/12/2026 (B).
 | 21/12 | Tỉ lệ `Khác` giảm rõ | B | Xong, PR #13 chờ gộp |
 | 21/12 | Thêm 6 nguồn và tỉ giá SGD, SEK vào `contract.py` | B | PR #14 chờ cả nhóm duyệt |
 | 23/12 | Hàm CRUD nguồn có test | B | Xong, PR #13 chờ gộp |
-| 21/12 | Web chạy được, có link Vercel | D | (D cập nhật) |
+| 21/12 | Web chạy được, có link Vercel | D | Xong (25/12): https://jobpulse-sandy.vercel.app. Xem `web/README.md` |
 | 23/12 | Nghề đang lên ở VN, tháng 11 so với tháng 12, kỹ năng tăng nhanh | C | (C cập nhật) |
-| 23/12 | Dashboard có biểu đồ | D | (D cập nhật) |
+| 23/12 | Dashboard có biểu đồ | D | Xong (25/12) |
 | 24/12 | Trang Nguồn dữ liệu, model lương, Admin | A, C, D | (cập nhật) |
 
 ## B: làm sạch dữ liệu

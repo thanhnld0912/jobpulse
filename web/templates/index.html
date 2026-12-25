@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}JobPulse: nghề IT nào đang lên{% endblock %}
+{% block content %}
+<section class="band panel"><div class="in">
+  <h1>Nghề IT nào đang lên?</h1>
+  <p class="lead">So sánh tỉ trọng tin tuyển và mức lương giữa hai giai đoạn liền nhau, từ tin tuyển dụng crawl mỗi ngày.</p>
+  <div class="kpis">
+    <div class="kpi"><b>{{ stats.it_jobs|int }}</b><span>tin IT không trùng</span></div>
+    <div class="kpi"><b>{{ stats.sources }}</b><span>nguồn đang crawl</span></div>
+    <div class="kpi"><b>{{ (stats.with_salary / stats.it_jobs if stats.it_jobs else 0)|pct(0) }}</b><span>tin IT có ghi lương</span></div>
+    <div class="kpi"><b>{{ stats.history|int }}</b><span>tin lịch sử 04–10/2026</span></div>
+  </div>
+  <p class="how">Crawl từ {{ stats.first_crawl|date }} đến {{ stats.last_crawl|date }}.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Bảng xếp hạng: {{ scope.label }}</h2>
+  <form class="filter" method="get">
+    <label>Dữ liệu<select name="data"><option value="crawl">Tin crawl tháng 12</option><option value="history"{% if scope.data == 'history' %} selected{% endif %}>Lịch sử đến 10/2026</option></select></label>
+    {{ m.region_select(scope) }}{{ m.days_select(scope) }}
+    <button>Xem</button>
+  </form>
+  {% if report.results %}
+  {% set max = report.results|map(attribute='share_growth')|map('abs')|max %}
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Nghề</th><th class="wide">Tỉ trọng giảm / tăng</th><th class="n">Tỉ trọng</th><th class="n">Lương</th><th class="n">Điểm</th><th class="n">Tin trước</th><th class="n">Tin gần đây</th></tr></thead>
+    <tbody>{% for r in report.results %}<tr>
+      <td class="n">{{ loop.index }}</td><td><a href="{{ url_for('role', slug=r.role|slug) }}">{{ r.role }}</a></td>
+      <td>{{ m.diverging(r.share_growth, max) }}</td><td class="n">{{ r.share_growth|change }}</td><td class="n">{{ r.salary_growth|change }}</td>
+      <td class="n"><b>{{ r.score|change('') }}</b></td><td class="n">{{ r.jobs_before|int }}</td><td class="n">{{ r.jobs_recent|int }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="how">{{ report.periods[0]|date }} đến trước {{ report.periods[1]|date }} so với {{ report.periods[1]|date }} đến trước {{ report.periods[2]|date }}. Điểm = 0,6 × tăng tỉ trọng + 0,4 × tăng lương trung vị, tính theo %. "–" là quá ít tin có lương nên lương không tính vào điểm. Bỏ nghề có dưới {{ scope.min_jobs }} tin ở một giai đoạn{% if scope.vietnam %}; tin Việt Nam còn ít nên thứ hạng dễ dao động{% endif %}.</p>
+  {% else %}<p class="empty">Không đủ tin ở {{ scope.label }} để so hai giai đoạn {{ scope.days }} ngày. Thử khu vực rộng hơn hoặc khoảng ngày dài hơn.</p>{% endif %}
+</div></section>
+
+{% if series and series.periods|length > 1 %}
+<section class="band panel"><div class="in">
+  <h2>Tỉ trọng mỗi nghề theo tuần</h2>
+  <p class="lead">Phần trăm tin của nghề trong tổng số tin đăng mỗi tuần. Số ở góc là tuần gần nhất. Mỗi biểu đồ có thang dọc riêng.</p>
+  {{ m.small_multiples(series) }}
+  <p class="how">Bỏ các tuần có dưới 30 tin. Tuần cuối có thể chưa đủ 7 ngày.</p>
+</div></section>
+{% elif not series %}
+<section class="band panel"><div class="in"><p>Biểu đồ theo tuần chỉ có khi chọn một khu vực Việt Nam hoặc dữ liệu lịch sử. Khi gộp nhiều nguồn, mỗi nguồn giữ tin dài ngắn khác nhau nên đường theo tuần sẽ sai lệch. <a href="{{ url_for('index', data='history') }}">Xem dữ liệu lịch sử</a></p></div></section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if series and series.periods|length > 1 %}{{ m.chart_scripts(series) }}{% endif %}{% endblock %}

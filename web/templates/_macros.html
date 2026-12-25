@@ -1,0 +1,52 @@
+{% macro diverging(value, max) %}
+<div class="div" aria-hidden="true"><i class="{{ 'up' if value >= 0 else 'down' }}" style="width:{{ (100 * value|abs / max)|round(1) if max else 0 }}%"></i></div>
+{% endmacro %}
+
+{% macro small_multiples(series) %}
+<div class="multi">
+{% for role, row in series.roles.items() %}
+  <figure><figcaption>{{ role }}<span>{{ row.share[-1]|pct }}</span></figcaption>
+  <div class="chart"><canvas data-role="{{ role }}" role="img" aria-label="Tỉ trọng tin {{ role }} theo tuần, tuần cuối {{ row.share[-1]|pct }}"></canvas></div></figure>
+{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro chart_scripts(series) %}
+<script type="application/json" id="series">{{ series|tojson }}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
+{% endmacro %}
+
+{% macro region_select(scope, with_vn=true) %}
+<label>Khu vực
+<select name="region">
+  <option value="">Mọi khu vực</option>
+  {% if with_vn %}<option value="vn"{% if scope.region == 'vn' %} selected{% endif %}>Việt Nam (tất cả)</option>{% endif %}
+  {% for r in regions %}<option{% if scope.region == r %} selected{% endif %}>{{ r }}</option>{% endfor %}
+</select></label>
+{% endmacro %}
+
+{% macro days_select(scope) %}
+<label>So sánh
+<select name="days">{% for d in day_options %}<option value="{{ d }}"{% if scope.days == d %} selected{% endif %}>{{ d }} ngày với {{ d }} ngày trước</option>{% endfor %}</select></label>
+{% endmacro %}
+
+{% macro skill_bars(top) %}
+{% set max = top.results|map(attribute='share')|max if top.results else 0 %}
+<div class="scroll"><table>
+<thead><tr><th>Kỹ năng</th><th class="wide">Tỉ trọng</th><th class="n">% tin</th><th class="n">Số tin</th></tr></thead>
+<tbody>{% for r in top.results %}<tr><td>{{ r.skill }}</td><td><div class="bar" style="width:{{ (100 * r.share / max)|round(1) }}%"></div></td><td class="n">{{ r.share|pct }}</td><td class="n">{{ r.jobs|int }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+
+{% macro skill_changes(rising, limit=8) %}
+{% set rows = rising.results if rising.results|length <= 2 * limit else rising.results[:limit] + rising.results[-limit:] %}
+{% if rows %}
+{% set max = [rows[0].share_change|abs, rows[-1].share_change|abs]|max %}
+<div class="scroll"><table>
+<thead><tr><th>Kỹ năng</th><th class="wide">Giảm / tăng</th><th class="n">Thay đổi</th><th class="n">Trước</th><th class="n">Gần đây</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.skill }}</td><td>{{ diverging(r.share_change, max) }}</td><td class="n">{{ r.share_change|change(' điểm') }}</td><td class="n">{{ r.share_before|pct }}</td><td class="n">{{ r.share_recent|pct }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="how">{{ rising.periods[0]|date }} đến trước {{ rising.periods[1]|date }} ({{ rising.jobs_before|int }} tin) so với {{ rising.periods[1]|date }} đến trước {{ rising.periods[2]|date }} ({{ rising.jobs_recent|int }} tin). "Điểm" là chênh lệch điểm phần trăm tỉ trọng.{% if rising.results|length > 2 * limit %} Chỉ hiện {{ limit }} kỹ năng tăng và {{ limit }} kỹ năng giảm nhiều nhất.{% endif %}</p>
+{% else %}<p class="empty">Quá ít tin để so hai giai đoạn. Thử khoảng ngày dài hơn hoặc khu vực rộng hơn.</p>{% endif %}
+{% endmacro %}

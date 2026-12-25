@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}JobPulse{% endblock %}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="{{ url_for('index') }}">Job<i>Pulse</i></a>
+  <nav aria-label="Menu chính">
+  {% for endpoint, text, also in [('index', 'Tổng quan', []), ('roles', 'Nghề', ['role']), ('skills', 'Kỹ năng', []),
+      ('vietnam', 'Việt Nam', []), ('salary', 'Lương', []), ('data_sources', 'Nguồn dữ liệu', []),
+      ('admin', 'Admin', ['admin_edit'])] %}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint or request.endpoint in also %} aria-current="page"{% endif %}>{{ text }}</a>
+  {% endfor %}
+  </nav>
+</div></header>
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}
+<div class="in">{% for kind, text in messages %}<p class="flash {{ kind }}" role="status">{{ text }}</p>{% endfor %}</div>
+{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+{% block footer %}
+<footer><div class="in">
+  <p>Nguồn tin:
+  {% for s in credits if s.jobs %}{% if s.url|safe_url %}<a href="{{ s.url }}">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}, {% endfor %}
+  dữ liệu lịch sử của <a href="https://huggingface.co/datasets/HeadcountLabs/tech-jobs">Headcount Labs</a> (ODbL 1.0).</p>
+  <p>Đếm theo tin không trùng. Lương quy đổi theo tỉ giá ngày {{ rates_date|date }}. Dự án học tập môn PPR501.</p>
+</div></footer>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,7 @@
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+{% if not s %}<label>Mã nguồn<input name="name" required pattern="[a-z][a-z0-9_]{1,39}" title="Chữ thường không dấu, số, dấu _" placeholder="itviec"></label>{% endif %}
+<label>Tên hiển thị<input name="label" value="{{ s.label if s }}" required></label>
+<label>Trang chủ<input name="url" type="url" value="{{ s.url or '' if s }}" placeholder="https://"></label>
+<label>Vùng mặc định<select name="default_region">{% for r in regions %}<option{% if (s.default_region if s else 'Khác') == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+<label>Ghi chú<input name="note" value="{{ s.note or '' if s }}"></label>
+<label class="check"><input type="checkbox" name="active" value="1"{% if not s or s.active %} checked{% endif %}>Đang crawl</label>

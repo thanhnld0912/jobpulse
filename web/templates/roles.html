@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Các nghề IT – JobPulse{% endblock %}
+{% block content %}
+<section class="band"><div class="in">
+  <h1>Các nhóm nghề</h1>
+  <p class="lead">Số tin không trùng đã crawl. Chọn một nghề để xem kỹ năng, khu vực và tin mới.</p>
+  {% set max = roles|map(attribute='jobs')|max if roles else 1 %}
+  <div class="scroll"><table>
+  <thead><tr><th>Nghề</th><th class="wide">Số tin</th><th class="n">Tất cả</th><th class="n">Việt Nam</th></tr></thead>
+  <tbody>{% for r in roles %}<tr><td><a href="{{ url_for('role', slug=r.role|slug) }}">{{ r.role }}</a></td><td><div class="bar" style="width:{{ (100 * r.jobs / max)|round(1) }}%"></div></td><td class="n">{{ r.jobs|int }}</td><td class="n">{{ r.jobs_vn|int }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="how">Nghề được xếp tự động theo tiêu đề, một số tin đoán từ mô tả. Trên mẫu gắn nhãn tay 235 tiêu đề, quy tắc xếp đúng 85,5%.</p>
+</div></section>
+{% endblock %}
