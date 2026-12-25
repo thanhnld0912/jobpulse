@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Kỹ năng – JobPulse{% endblock %}
+{% block content %}
+<section class="band panel"><div class="in">
+  <h1>Kỹ năng nhà tuyển dụng cần</h1>
+  <p class="lead">Tách từ mô tả công việc, trong danh sách 53 kỹ năng.</p>
+  <form class="filter" method="get">
+    <label>Nghề<select name="role"><option value="">Mọi nghề IT</option>{% for r in role_names %}<option{% if r == role_name %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+    {{ m.region_select(scope) }}{{ m.days_select(scope) }}<button>Xem</button>
+  </form>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>Tăng và giảm nhiều nhất</h2>{{ m.skill_changes(rising) }}</div>
+  <div><h2>Được nhắc nhiều nhất</h2>{% if top.results %}{{ m.skill_bars(top) }}<p class="how">Trên {{ top.jobs|int }} tin có mô tả.</p>{% else %}<p class="empty">Không có tin phù hợp.</p>{% endif %}</div>
+</div></section>
+{% endblock %}

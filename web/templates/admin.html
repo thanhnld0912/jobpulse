@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Admin – JobPulse{% endblock %}
+{% block content %}
+<section class="band"><div class="in">
+  <h1>Quản lý nguồn dữ liệu</h1>
+  {% if read_only %}<p class="lead">Bản này chỉ cho xem. Muốn thêm, sửa, xoá thì chạy web ở máy.</p>
+  {% else %}<p class="lead">Thay đổi ở đây lưu vào database ở máy và sẽ mất khi chạy lại <code>build_db.py</code>.</p>{% endif %}
+  <div class="scroll"><table>
+  <thead><tr><th>Mã</th><th>Tên</th><th>Vùng mặc định</th><th>Trạng thái</th><th class="n">Số tin</th><th class="n">Thấy gần nhất</th><th>Ghi chú</th>{% if not read_only %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for s in sources %}<tr><td>{{ s.name }}</td><td>{% if s.url|safe_url %}<a href="{{ s.url }}">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}</td><td>{{ s.default_region }}</td><td>{{ 'Đang crawl' if s.active else 'Đã dừng' }}</td><td class="n">{{ s.jobs|int }}</td><td class="n">{{ s.last_seen|date }}</td><td>{{ s.note or '' }}</td>{% if not read_only %}<td><a href="{{ url_for('admin_edit', name=s.name) }}">Sửa</a></td>{% endif %}</tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="how">Số tin ở đây kể cả tin trùng.</p>
+</div></section>
+{% if not read_only %}
+<section class="band panel"><div class="in"><h2>Thêm nguồn</h2>
+  <form class="filter" method="post" action="{{ url_for('admin_create') }}">{% set s = none %}{% include '_source_form.html' %}<button>Thêm nguồn</button></form>
+</div></section>
+{% endif %}
+{% endblock %}

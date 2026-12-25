@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Lỗi {{ error.code }} – JobPulse{% endblock %}
+{% block content %}<section class="band"><div class="in"><h1>{{ 'Không tìm thấy trang' if error.code == 404 else 'Web chưa có dữ liệu' }}</h1>{% if error.code != 404 %}<p class="lead">{{ error.description }}</p>{% endif %}<p style="margin-top:16px"><a href="{{ url_for('index') }}">Về trang tổng quan</a></p></div></section>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Sửa {{ s.label }} – JobPulse{% endblock %}
+{% block content %}
+<section class="band"><div class="in">
+  <p><a href="{{ url_for('admin') }}">← Mọi nguồn</a></p><h1>{{ s.label }}</h1>
+  {% if read_only %}<p class="lead">Bản này chỉ cho xem.</p>{% else %}
+  <form class="filter" method="post" action="{{ url_for('admin_update', name=s.name) }}">{% include '_source_form.html' %}<button>Lưu thay đổi</button></form>
+</div></section>
+<section class="band panel"><div class="in">
+  <h2>Xoá nguồn</h2>
+  <p class="lead">Nguồn này có {{ s.jobs|int }} tin. Nếu chỉ muốn ngừng crawl, hãy bỏ chọn "Đang crawl" ở trên để giữ tin cũ.</p>
+  <form class="filter" method="post" action="{{ url_for('admin_delete', name=s.name) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if s.jobs %}<label class="check"><input type="checkbox" name="delete_jobs" value="1" required>Xoá cả {{ s.jobs|int }} tin</label>{% endif %}
+    <button class="danger">Xoá nguồn</button>
+  </form>{% endif %}
+</div></section>
+{% endblock %}

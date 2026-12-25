@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}{{ role }} – JobPulse{% endblock %}
+{% block content %}
+<section class="band panel"><div class="in">
+  <p><a href="{{ url_for('roles') }}">← Các nghề</a></p>
+  <h1>{{ role }}</h1>
+  <div class="kpis">
+    <div class="kpi"><b>{{ counts.jobs|int }}</b><span>tin không trùng</span></div>
+    <div class="kpi"><b>{{ counts.jobs_vn|int }}</b><span>tin ở Việt Nam</span></div>
+    {% if regions_of_role %}<div class="kpi"><b>{{ regions_of_role[0].name }}</b><span>khu vực nhiều tin nhất ({{ regions_of_role[0].jobs|int }})</span></div>{% endif %}
+  </div>
+  <form class="filter" method="get"><label>Khu vực<select name="region"><option value="">Mọi khu vực</option><option value="vn"{% if vn_only %} selected{% endif %}>Việt Nam</option></select></label><button>Xem</button></form>
+</div></section>
+<section class="band"><div class="in two">
+  <div><h2>Kỹ năng được yêu cầu nhiều</h2>{% if not skills.results %}<p class="empty">Chưa có tin nào có mô tả.</p>{% else %}{{ m.skill_bars(skills) }}{% endif %}</div>
+  <div><h2>Kỹ năng đang thay đổi</h2>{{ m.skill_changes(rising, 5) }}</div>
+</div></section>
+{% if series %}
+<section class="band panel"><div class="in">
+  <h2>Tỉ trọng theo tuần, 04–10/2026</h2>
+  <p class="lead">Dữ liệu lịch sử của Headcount Labs, chủ yếu ở Mỹ.</p>
+  <div class="chart big"><canvas data-role="{{ role }}" role="img" aria-label="Tỉ trọng tin {{ role }} theo tuần"></canvas></div>
+</div></section>
+{% endif %}
+<section class="band"><div class="in">
+  <h2>Tin mới nhất{% if vn_only %} ở Việt Nam{% endif %}</h2>
+  {% if jobs %}<div class="scroll"><table>
+  <thead><tr><th>Tin gốc</th><th>Công ty</th><th>Khu vực</th><th>Lương</th><th>Ngày đăng</th><th>Nguồn</th></tr></thead>
+  <tbody>{% for j in jobs %}<tr><td>{% if j.url|safe_url %}<a href="{{ j.url }}" target="_blank" rel="noopener">{{ j.title }}</a>{% else %}{{ j.title }}{% endif %}</td><td>{{ j.company or '–' }}</td><td>{{ j.region }}</td><td>{{ j.salary_raw or 'Không ghi' }}</td><td class="n">{{ j.posted_date|date }}</td><td>{{ j.source }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="empty">Chưa có tin.</p>{% endif %}
+</div></section>
+{% endblock %}
+{% block scripts %}{% if series %}{{ m.chart_scripts(series) }}{% endif %}{% endblock %}

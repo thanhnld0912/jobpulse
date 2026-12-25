@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Việt Nam: tháng 11 và tháng 12 – JobPulse{% endblock %}
+{% macro pairs(rows, key, heading) %}
+{% set max = [rows|map(attribute='share_nov')|max, rows|map(attribute='share_dec')|max]|max %}
+<h2>{{ heading }}</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th class="wide">Tỉ trọng</th><th class="n">Tháng 11</th><th class="n">Tháng 12</th><th class="n">Chênh</th><th class="n">Lương T11</th><th class="n">Lương T12</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r[key] }}</td><td><div class="bar past" style="width:{{ (100 * r.share_nov / max)|round(1) }}%"></div><div class="bar" style="width:{{ (100 * r.share_dec / max)|round(1) }}%"></div></td><td class="n">{{ r.share_nov|pct }}</td><td class="n">{{ r.share_dec|pct }}</td><td class="n">{{ r.share_change|change(' điểm') }}</td><td class="n">{{ r.salary_median_nov|money }}</td><td class="n">{{ r.salary_median_dec|money }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+{% block content %}
+<section class="band panel"><div class="in">
+  <h1>Việt Nam: tháng 11 so với tháng 12</h1>
+  <p class="lead">Tin IT trên VietnamWorks. Tháng 11: {{ r.periods.nov }}. Tháng 12: {{ r.periods.dec }}.</p>
+  {% if has_snapshot %}<form class="filter" method="get"><label>Cách so<select name="method"><option value="posted">Theo ngày đăng</option><option value="snapshot"{% if r.method == 'snapshot' %} selected{% endif %}>Hai lần crawl (chỉ Data, AI/ML)</option></select></label><button>Xem</button></form>{% endif %}
+  <div class="kpis">
+    {% for month, s in [('tháng 11', r.nov), ('tháng 12', r.dec)] %}
+    <div class="kpi"><b>{{ s.jobs|int }}</b><span>tin {{ month }}, {{ s.with_salary }} tin có lương</span></div>
+    <div class="kpi"><b>{{ s.salary_median|money }}</b><span>lương trung vị {{ month }}{% if s.salary_p25 %}, nửa giữa {{ s.salary_p25|money }} đến {{ s.salary_p75|money }}{% endif %}</span></div>
+    {% endfor %}
+  </div>
+</div></section>
+{% if r.roles %}
+<section class="band"><div class="in">
+  <div class="legend" style="margin:0 0 18px"><span style="--c:var(--past)"><i></i>Tháng 11</span><span style="--c:var(--blue)"><i></i>Tháng 12</span></div>
+  {{ pairs(r.roles, 'role', 'Theo nghề') }}
+  <div style="height:36px"></div>{{ pairs(r.regions, 'region', 'Theo khu vực') }}
+  <div style="height:36px"></div>{{ pairs(r.levels, 'level', 'Theo cấp bậc') }}
+  <p class="how">Lương trung vị theo tháng, chỉ hiện khi có từ 3 tin ghi lương.</p>
+</div></section>
+<section class="band panel"><div class="in">
+  <h2>Kỹ năng thay đổi nhiều nhất</h2>
+  {% set rows = r.skills[:8] + r.skills[-8:] if r.skills|length > 16 else r.skills %}
+  {% set max = [rows[0].share_change|abs, rows[-1].share_change|abs]|max if rows else 0 %}
+  <div class="scroll"><table><thead><tr><th>Kỹ năng</th><th class="wide">Giảm / tăng</th><th class="n">Thay đổi</th><th class="n">Tin T11</th><th class="n">Tin T12</th></tr></thead>
+  <tbody>{% for k in rows %}<tr><td>{{ k.skill }}</td><td>{{ m.diverging(k.share_change, max) }}</td><td class="n">{{ k.share_change|change(' điểm') }}</td><td class="n">{{ k.jobs_nov }}</td><td class="n">{{ k.jobs_dec }}</td></tr>{% endfor %}</tbody></table></div>
+</div></section>
+{% endif %}
+<section class="band"><div class="in"><h2>Cần nhớ khi đọc số liệu</h2><ul>{% for note in r.notes %}<li>{{ note }}</li>{% endfor %}</ul></div></section>
+{% endblock %}
